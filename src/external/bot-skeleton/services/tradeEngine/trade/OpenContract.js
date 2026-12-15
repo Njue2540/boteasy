@@ -1,4 +1,5 @@
 import { getRoundedNumber } from '@/components/shared';
+import { virtualHookTrading } from '../../../../../virtual-hook';
 import { api_base } from '../../api/api-base';
 import { contract as broadcastContract, contractStatus } from '../utils/broadcast';
 import { openContractReceived, sell } from './state/actions';
@@ -25,6 +26,7 @@ export default Engine =>
                         this.contractId = '';
                         clearTimeout(this.transaction_recovery_timeout);
                         this.updateTotals(contract);
+                        this.recordActualResult(contract);
                         contractStatus({
                             id: 'contract.sold',
                             data: contract.transaction_ids.sell,
@@ -61,6 +63,15 @@ export default Engine =>
 
         expectedContractId(contractId) {
             return this.contractId && contractId === this.contractId;
+        }
+
+        /** Feeds a settled real contract to the Virtual Hook entry trigger. */
+        recordActualResult(contract) {
+            if (this.recorded_contract_id === contract.contract_id) return;
+
+            this.recorded_contract_id = contract.contract_id;
+            const profit = Number(contract.sell_price) - Number(contract.buy_price);
+            virtualHookTrading.onActualResult(profit > 0);
         }
 
         getSellPrice() {

@@ -20,6 +20,7 @@ export default class ToolboxStore {
     constructor(root_store: RootStore, core: TStores) {
         makeObservable(this, {
             is_toolbox_open: observable,
+            is_mobile_toolbox_open: observable,
             is_search_loading: observable,
             is_search_focus: observable,
             sub_category_index: observable,
@@ -30,6 +31,8 @@ export default class ToolboxStore {
             setWorkspaceOptions: action.bound,
             adjustWorkspace: action.bound,
             toggleDrawer: action.bound,
+            setMobileToolboxOpen: action.bound,
+            toggleMobileToolbox: action.bound,
             onToolboxItemClick: action.bound,
             onToolboxItemExpand: action.bound,
             getCategoryContents: action.bound,
@@ -47,7 +50,17 @@ export default class ToolboxStore {
     }
 
     is_toolbox_open = true;
+    is_mobile_toolbox_open = false;
     is_search_loading = false;
+
+    setMobileToolboxOpen = (is_open: boolean) => {
+        this.is_mobile_toolbox_open = is_open;
+    };
+
+    toggleMobileToolbox = () => {
+        this.is_mobile_toolbox_open = !this.is_mobile_toolbox_open;
+    };
+
     is_search_focus = false;
     sub_category_index: number[] = [];
     toolbox_dom: HTMLElement | undefined = undefined;

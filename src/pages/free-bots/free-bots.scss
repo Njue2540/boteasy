@@ -1,0 +1,187 @@
+.free-bots {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    padding: 1.6rem;
+    color: var(--vh-text);
+
+    &__hero {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+
+    &__eyebrow {
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--vh-accent);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    &__text {
+        margin: 0;
+        font-size: 1.3rem;
+        line-height: 1.5;
+        color: var(--vh-muted);
+    }
+
+    &__group {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    &__group-title {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--vh-muted);
+    }
+
+    &__group-count {
+        padding: 0.1rem 0.7rem;
+        font-size: 1.1rem;
+        letter-spacing: 0;
+        color: var(--vh-accent);
+        background: var(--vh-accent-soft);
+        border-radius: 999px;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+
+    &__settings {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin: 0;
+    }
+
+    &__setting {
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        padding: 0.4rem 0.8rem;
+        background: var(--vh-surface-2);
+        border: 1px solid var(--vh-border);
+        border-radius: 0.8rem;
+    }
+
+    &__setting-label {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--vh-muted);
+    }
+
+    &__setting-value {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.6rem;
+        background: var(--vh-surface);
+        border: 1px solid var(--vh-border);
+        border-radius: var(--vh-radius);
+        box-shadow: var(--vh-shadow);
+    }
+
+    &__card-head {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    &__dot {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: var(--vh-success);
+        box-shadow: 0 0 0 4px var(--vh-success-soft);
+    }
+
+    &__card-title {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 700;
+    }
+
+    &__card-text {
+        margin: 0;
+        font-size: 1.3rem;
+        line-height: 1.5;
+        color: var(--vh-muted);
+    }
+
+    &__badge {
+        align-self: flex-start;
+        padding: 0.4rem 1rem;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--vh-warning);
+        background: var(--vh-warning-soft);
+        border: 1px solid var(--vh-warning-border);
+        border-radius: 999px;
+    }
+
+    &__button {
+        margin-top: auto;
+        padding: 1rem 1.4rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        background: var(--vh-accent);
+        border: none;
+        border-radius: 1rem;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            background: var(--vh-accent-strong);
+        }
+
+        &:disabled {
+            cursor: progress;
+            opacity: 0.7;
+        }
+
+        &--busy {
+            background: var(--vh-accent-strong);
+        }
+    }
+
+    // The mobile tab panel is clipped by the dashboard layout, so the list gets
+    // its own scroll area and every bot stays reachable above the run drawer.
+    @media (width < 1024px) {
+        max-height: calc(100dvh - 25rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    @media (width >= 768px) {
+        padding: 2.4rem;
+
+        &__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}

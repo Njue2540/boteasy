@@ -67,7 +67,7 @@ const StrategyTemplatePicker = observer(({ setCurrentStep, setSelectedTradeType 
                 <button
                     className='strategy-template-picker__icon'
                     onClick={() => {
-                        setActiveTab(DBOT_TABS.TUTORIAL);
+                        setActiveTab(DBOT_TABS.DASHBOARD);
                         setActiveTabTutorial(2);
                         setFormVisibility(false);
 

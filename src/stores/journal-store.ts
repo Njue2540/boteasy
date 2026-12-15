@@ -11,6 +11,7 @@ import { config } from '@/external/bot-skeleton/constants/config';
 import { RESET_STRATEGIES, RESET_STRATEGIES_BLOCK_IDS, STRATEGIES } from '@/pages/bot-builder/quick-strategy/config';
 import { localize } from '@deriv-com/translations';
 import { isCustomJournalMessage } from '../utils/journal-notifications';
+import { showSweetAlertNotification } from '../utils/sweet-alert-notification';
 import { getStoredItemsByKey, getStoredItemsByUser, setStoredItemsByKey } from '../utils/session-storage';
 import { getSetting, storeSetting } from '../utils/settings';
 import { TAccountList } from './client-store';
@@ -55,6 +56,7 @@ export interface IJournalStore {
     onLogSuccess: (message: TlogSuccess) => void;
     onError: (message: Error | string) => void;
     onNotify: (data: TNotifyData) => void;
+    onSweetAlert: (data: TMessage) => void;
     pushMessage: (message: string, message_type: string, className: string, extra?: TExtra) => void;
     updateStatMessage: (
         message: string,
@@ -85,6 +87,7 @@ export default class JournalStore {
             onLogSuccess: action.bound,
             onError: action.bound,
             onNotify: action.bound,
+            onSweetAlert: action.bound,
             pushMessage: action.bound,
             filtered_messages: computed,
             getServerTime: action.bound,
@@ -242,6 +245,14 @@ export default class JournalStore {
         }
         this.pushMessage(message, message_type || MessageTypes.NOTIFY, className);
         this.playAudio(sound);
+        showSweetAlertNotification(message, className);
+    }
+
+    onSweetAlert(data: TMessage) {
+        // The SweetAlert block must leave the same trail in the journal as the
+        // regular Notify block, then show the popup.
+        this.pushMessage(data.message, data.message_type || MessageTypes.NOTIFY, data.className);
+        showSweetAlertNotification(data.message, data.className);
     }
 
     pushMessage(

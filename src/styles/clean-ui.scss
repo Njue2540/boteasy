@@ -1,0 +1,172 @@
+@use 'components/shared/styles/mixins' as *;
+
+/**
+ * Clean UI layer.
+ *
+ * A single, modern design language for the app shell: neutral surfaces,
+ * rounded cards, one indigo accent and quiet borders. Blockly and the trading
+ * logic are untouched — only presentation is re-skinned. The `--vh-*` tokens
+ * are also consumed by the dashboard and the Virtual Hook console.
+ */
+
+:root,
+.theme--light {
+    --vh-bg: #f4f5f8;
+    --vh-surface: #fff;
+    --vh-surface-2: #f1f3f7;
+    --vh-border: #e4e7ee;
+    --vh-text: #111827;
+    --vh-muted: #6b7280;
+    --vh-accent: #4f46e5;
+    --vh-accent-strong: #4338ca;
+    --vh-accent-soft: #e6e9ff;
+    --vh-success: #047857;
+    --vh-success-soft: #ecfdf5;
+    --vh-success-border: #a7f3d0;
+    --vh-warning: #b45309;
+    --vh-warning-soft: #fffbeb;
+    --vh-warning-border: #fde68a;
+    --vh-danger: #b91c1c;
+    --vh-danger-soft: #fef2f2;
+    --vh-danger-border: #fecaca;
+    --vh-radius: 1.6rem;
+    --vh-shadow: 0 1px 2px rgb(17 24 39 / 4%);
+}
+
+.theme--dark {
+    --vh-bg: #0c0f16;
+    --vh-surface: #141922;
+    --vh-surface-2: #1b2230;
+    --vh-border: #242c3a;
+    --vh-text: #e8ecf4;
+    --vh-muted: #97a1b2;
+    --vh-accent: #8b93ff;
+    --vh-accent-strong: #a5abff;
+    --vh-accent-soft: #232a4d;
+    --vh-success: #34d399;
+    --vh-success-soft: #10281f;
+    --vh-success-border: #1f4b3a;
+    --vh-warning: #fbbf24;
+    --vh-warning-soft: #2a2110;
+    --vh-warning-border: #4d3a12;
+    --vh-danger: #f87171;
+    --vh-danger-soft: #2c1518;
+    --vh-danger-border: #55242a;
+    --vh-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+}
+
+/* ---------- Shell ---------- */
+
+body {
+    background: var(--vh-bg);
+}
+
+.bot-dashboard {
+    background: var(--vh-bg);
+}
+
+.layout .deriv-header {
+    height: 5.6rem;
+    background: var(--vh-surface);
+    border-bottom: 1px solid var(--vh-border);
+}
+
+.main {
+    padding: 1.6rem;
+
+    @include mobile-or-tablet-screen {
+        padding: 0;
+    }
+
+    &__container {
+        border: 1px solid var(--vh-border);
+        border-radius: 2rem;
+        background: var(--vh-surface);
+        overflow: hidden;
+
+        @include mobile-or-tablet-screen {
+            border-radius: 0;
+            border: 0;
+        }
+    }
+}
+
+/* ---------- Main tab bar ---------- */
+
+.main__container .main__tabs {
+    .dc-tabs__list {
+        gap: 0.4rem;
+        padding: 0.8rem 1.2rem;
+        background: transparent;
+        border-bottom: 1px solid var(--vh-border);
+        justify-content: flex-start;
+    }
+
+    .dc-tabs__item {
+        height: 4rem;
+        padding: 0 1.4rem;
+        border-radius: 999px;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--vh-muted);
+        transition:
+            background 0.15s ease,
+            color 0.15s ease;
+
+        svg {
+            width: 1.8rem;
+            height: 1.8rem;
+            margin-inline-end: 0.6rem;
+        }
+
+        &:hover:not(.dc-tabs__active) {
+            background: var(--vh-surface-2);
+            color: var(--vh-text);
+        }
+    }
+
+    .dc-tabs__active {
+        background: var(--vh-accent-soft);
+        color: var(--vh-accent) !important;
+
+        svg path,
+        svg g path {
+            fill: var(--vh-accent);
+        }
+    }
+
+    .dc-tabs__active-line {
+        display: none;
+    }
+}
+
+/* ---------- Run panel / drawer surfaces ---------- */
+
+.bot-dashboard .run-panel .dc-drawer,
+.bot-dashboard .dc-drawer {
+    border: 1px solid var(--vh-border);
+    border-radius: 1.8rem;
+    background: var(--vh-surface);
+    box-shadow: var(--vh-shadow);
+}
+
+.run-panel {
+    .dc-tabs__active-line {
+        background: var(--vh-accent);
+    }
+
+    .dc-tabs__active {
+        color: var(--vh-text);
+    }
+}
+
+/* ---------- Bot builder toolbar ---------- */
+
+.bot-builder .toolbar__btn,
+.toolbar__btn {
+    border-radius: 1rem;
+}
+
+.toolbar__section .animation__button {
+    border-radius: 1rem;
+}

@@ -19,6 +19,8 @@ window.Blockly.Categories = {
     Candle: 'candle',
     Miscellaneous: 'miscellaneous',
     Loop: 'loops',
+    VirtualHook: 'analysis_logic',
+    Digits: 'digits',
 };
 window.Blockly.OUTPUT_SHAPE_HEXAGONAL = 1;
 window.Blockly.OUTPUT_SHAPE_ROUND = 2;

@@ -8,6 +8,7 @@ import { useStore } from '@/hooks/useStore';
 import { useDevice } from '@deriv-com/ui';
 import { crypto_currencies_display_order, fiat_currencies_display_order } from '../shared';
 import Footer from './footer';
+import DigitsPanel from '../digits-panel';
 import AppHeader from './header';
 import Body from './main-body';
 import './layout.scss';
@@ -154,6 +155,7 @@ const Layout = observer(() => {
                 <Outlet />
             </Body>
             {!isCallbackPage && isDesktop && <Footer />}
+            {!isCallbackPage && <DigitsPanel />}
         </div>
     );
 });

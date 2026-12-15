@@ -8,7 +8,9 @@ import { clickRateLimiter } from '@/utils/click-rate-limiter';
 import GTM from '@/utils/gtm';
 import { help_content_config } from '@/utils/help-content/help-content.config';
 import { LabelPairedCircleExclamationCaptionFillIcon } from '@deriv/quill-icons';
+import { LabelPairedXmarkXlBoldIcon } from '@deriv/quill-icons/LabelPaired';
 import { localize } from '@deriv-com/translations';
+import { useDevice } from '@deriv-com/ui';
 import { getPlatformConfig } from '../shared';
 import Input from '../shared_ui/input';
 import Text from '../shared_ui/text';
@@ -202,6 +204,7 @@ const FlyoutContent = (props: TFlyoutContent) => {
 
 const Flyout = observer(() => {
     const { flyout, flyout_help } = useStore();
+    const { isDesktop } = useDevice();
     const { active_helper, initFlyoutHelp, setHelpContent } = flyout_help;
     const {
         flyout_content,
@@ -214,6 +217,7 @@ const Flyout = observer(() => {
         search_term,
         selected_category,
         first_get_variable_block_index,
+        setVisibility,
     } = flyout;
 
     React.useEffect(() => {
@@ -240,6 +244,21 @@ const Flyout = observer(() => {
                 })}
                 style={{ width: `${flyout_width}px` }}
             >
+                {!isDesktop && (
+                    <div className='flyout__mobile-header'>
+                        <span className='flyout__mobile-title'>
+                            {selected_category?.getAttribute('name') ?? localize('Blocks')}
+                        </span>
+                        <button
+                            type='button'
+                            className='flyout__mobile-back'
+                            onClick={() => setVisibility(false)}
+                        >
+                            {localize('Back to blocks')}
+                            <LabelPairedXmarkXlBoldIcon height='12px' width='12px' fill='var(--text-general)' />
+                        </button>
+                    </div>
+                )}
                 {is_search_flyout && !is_help_content && (
                     <SearchResult search_term={search_term} total_result={total_result} />
                 )}

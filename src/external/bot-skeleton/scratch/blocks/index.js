@@ -14,3 +14,5 @@ import './Binary/Trade Definition';
 import './Logic';
 import './Math';
 import './Text';
+import './VirtualHook';
+import './Digits';

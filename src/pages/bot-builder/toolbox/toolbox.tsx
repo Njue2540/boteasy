@@ -4,20 +4,20 @@ import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import Text from '@/components/shared_ui/text';
 import { useStore } from '@/hooks/useStore';
-import { LabelPairedChevronDownMdFillIcon } from '@deriv/quill-icons/LabelPaired';
+import { LabelPairedChevronDownMdFillIcon, LabelPairedXmarkXlBoldIcon } from '@deriv/quill-icons/LabelPaired';
 import { localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
 /* [/AI] */
-import ToolbarButton from '../toolbar/toolbar-button';
 import SearchBox from './search-box';
 import { ToolboxItems } from './toolbox-items';
 
 const Toolbox = observer(() => {
     const { isDesktop } = useDevice();
-    const { toolbox, flyout, quick_strategy } = useStore();
+    const { toolbox, flyout } = useStore();
     const {
         hasSubCategory,
+        is_mobile_toolbox_open,
         is_search_loading,
         onMount,
         onSearchBlur,
@@ -26,11 +26,11 @@ const Toolbox = observer(() => {
         onToolboxItemClick,
         onToolboxItemExpand,
         onUnmount,
+        setMobileToolboxOpen,
         sub_category_index,
         toolbox_dom,
     } = toolbox;
 
-    const { setFormVisibility } = quick_strategy;
     const { setVisibility, selected_category } = flyout;
 
     const toolbox_ref = React.useRef(ToolboxItems());
@@ -43,42 +43,61 @@ const Toolbox = observer(() => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const handleQuickStrategyOpen = () => {
-        setFormVisibility(true);
-        /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
-        /* [/AI] */
-    };
+    // Close the mobile blocks menu once a block lands in the trading workspace.
+    React.useEffect(() => {
+        const workspace = window.Blockly?.derivWorkspace;
+        if (isDesktop || !workspace) return undefined;
 
-    if (isDesktop) {
-        return (
-            <div className='db-toolbox' data-testid='dashboard__toolbox'>
-                <ToolbarButton
-                    popover_message={localize('Click here to start building your Deriv Bot.')}
-                    button_id='db-toolbar__get-started-button'
-                    button_classname='toolbar__btn toolbar__btn--icon toolbar__btn--start'
-                    buttonOnClick={handleQuickStrategyOpen}
-                    button_text={localize('Quick strategy')}
-                />
-                <div id='gtm-toolbox' className='db-toolbox__content'>
-                    <div className='db-toolbox__header'>
-                        <div
-                            className='db-toolbox__title'
-                            data-testid='db-toolbox__title'
-                            onClick={() => {
-                                setOpen(!is_open);
-                                setVisibility(false);
-                            }}
+        const handle_block_create = (event: { type: string }) => {
+            if (event.type !== window.Blockly.Events.BLOCK_CREATE) return;
+            if (!toolbox.is_mobile_toolbox_open && !flyout.is_visible) return;
+            setMobileToolboxOpen(false);
+            setVisibility(false);
+        };
+
+        workspace.addChangeListener(handle_block_create);
+        return () => workspace.removeChangeListener(handle_block_create);
+    }, [isDesktop, flyout, setMobileToolboxOpen, setVisibility, toolbox]);
+
+    // On mobile the blocks menu is a slide-over panel opened from the toolbar.
+    return (
+        <div
+            className={classNames('db-toolbox', {
+                'db-toolbox--mobile': !isDesktop,
+                'db-toolbox--mobile-closed': !isDesktop && !is_mobile_toolbox_open,
+            })}
+            data-testid='dashboard__toolbox'
+        >
+            <div id='gtm-toolbox' className='db-toolbox__content'>
+                <div className='db-toolbox__header'>
+                    <div
+                        className='db-toolbox__title'
+                        data-testid='db-toolbox__title'
+                        onClick={() => {
+                            setOpen(!is_open);
+                            setVisibility(false);
+                        }}
+                    >
+                        {localize('Blocks menu')}
+                        <span
+                            className={classNames('db-toolbox__title__chevron', {
+                                'db-toolbox__title__chevron--active': is_open,
+                            })}
                         >
-                            {localize('Blocks menu')}
-                            <span
-                                className={classNames('db-toolbox__title__chevron', {
-                                    'db-toolbox__title__chevron--active': is_open,
-                                })}
-                            >
-                                <LabelPairedChevronDownMdFillIcon fill='var(--text-general)' />
-                            </span>
-                        </div>
+                            <LabelPairedChevronDownMdFillIcon fill='var(--text-general)' />
+                        </span>
                     </div>
+                    {!isDesktop && (
+                        <button
+                            type='button'
+                            className='db-toolbox__close'
+                            aria-label={localize('Close blocks menu')}
+                            onClick={() => setMobileToolboxOpen(false)}
+                        >
+                            <LabelPairedXmarkXlBoldIcon height='16px' width='16px' fill='var(--text-general)' />
+                        </button>
+                    )}
+                </div>
                     <div
                         className={classNames('db-toolbox__content-wrapper', { active: is_open })}
                         data-testid='db-toolbox__content-wrapper'
@@ -172,9 +191,7 @@ const Toolbox = observer(() => {
                     </div>
                 </div>
             </div>
-        );
-    }
-    return null;
+    );
 });
 
 export default Toolbox;

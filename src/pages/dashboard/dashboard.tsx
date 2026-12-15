@@ -1,79 +1,70 @@
 import React from 'react';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
-import Text from '@/components/shared_ui/text';
+import { DBOT_TABS } from '@/constants/bot-contents';
 import { useStore } from '@/hooks/useStore';
 import { localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
-import OnboardTourHandler from '../tutorials/dbot-tours/onboarding-tour';
 import Announcements from './announcements';
 import Cards from './cards';
-import InfoPanel from './info-panel';
+import './dashboard-redesign.scss';
 
 type TMobileIconGuide = {
     handleTabChange: (active_number: number) => void;
 };
 
 const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
-    const { load_modal, dashboard, client, google_drive } = useStore();
+    const { load_modal, dashboard, client } = useStore();
     const { dashboard_strategies } = load_modal;
-    const { is_google_drive_configured } = google_drive;
-    const { active_tab, active_tour } = dashboard;
+    const { active_tour, setActiveTab } = dashboard;
     const has_dashboard_strategies = !!dashboard_strategies?.length;
     const { isDesktop, isTablet } = useDevice();
 
     return (
-        <React.Fragment>
-            <div
-                className={classNames('tab__dashboard', {
-                    'tab__dashboard--tour-active': active_tour,
-                })}
-            >
-                <div className='tab__dashboard__content'>
-                    {client.is_logged_in && (
-                        <Announcements is_mobile={!isDesktop} is_tablet={isTablet} handleTabChange={handleTabChange} />
-                    )}
-                    <div className='quick-panel'>
-                        <div
-                            className={classNames('tab__dashboard__header', {
-                                'tab__dashboard__header--listed': isDesktop && has_dashboard_strategies,
-                            })}
-                        >
-                            {!has_dashboard_strategies && (
-                                <Text
-                                    className='title'
-                                    as='h2'
-                                    color='prominent'
-                                    size={isDesktop ? 'sm' : 's'}
-                                    lineHeight='xxl'
-                                    weight='bold'
-                                >
-                                    {localize('Load or build your bot')}
-                                </Text>
-                            )}
-                            <Text
-                                as='p'
-                                color='prominent'
-                                lineHeight='s'
-                                size={isDesktop ? 's' : 'xxs'}
-                                className={classNames('subtitle', { 'subtitle__has-list': has_dashboard_strategies })}
-                            >
-                                {is_google_drive_configured
-                                    ? localize(
-                                          'Import a bot from your computer or Google Drive, build it from scratch, or start with a quick strategy.'
-                                      )
-                                    : localize(
-                                          'Import a bot from your computer, build it from scratch, or start with a quick strategy.'
-                                      )}
-                            </Text>
-                        </div>
-                        <Cards has_dashboard_strategies={has_dashboard_strategies} is_mobile={!isDesktop} />
+        <div className={classNames('dash', { 'dash--tour-active': active_tour })}>
+            <header className='dash__hero'>
+                <div className='dash__intro'>
+                    <span className='dash__eyebrow'>{localize('Workspace')}</span>
+                    <h1 className='dash__title'>{localize('Build, simulate and monitor your bot')}</h1>
+                </div>
+                <div className='dash__actions'>
+                    <button
+                        type='button'
+                        className='dash__button dash__button--primary'
+                        onClick={() => setActiveTab(DBOT_TABS.BOT_BUILDER)}
+                    >
+                        {localize('Open bot builder')}
+                    </button>
+                    <button
+                        type='button'
+                        className='dash__button'
+                        onClick={() => setActiveTab(DBOT_TABS.BOT_BUILDER)}
+                    >
+                        {localize('Blocks menu')}
+                    </button>
+                </div>
+            </header>
+
+            {client.is_logged_in && (
+                <Announcements is_mobile={!isDesktop} is_tablet={isTablet} handleTabChange={handleTabChange} />
+            )}
+
+            <section className='dash__panel'>
+                <div className={classNames('dash__panel-head', { 'dash__panel-head--listed': has_dashboard_strategies })}>
+                    <div>
+                        <h2 className='dash__panel-title'>
+                            {has_dashboard_strategies
+                                ? localize('Your strategies')
+                                : localize('Load or build your bot')}
+                        </h2>
+                        <p className='dash__panel-text'>
+                            {localize('Import a bot from your computer, or build one from scratch.')}
+                        </p>
                     </div>
                 </div>
-            </div>
-            <InfoPanel />
-            {active_tab === 0 && <OnboardTourHandler is_mobile={!isDesktop} />}
-        </React.Fragment>
+                <Cards has_dashboard_strategies={has_dashboard_strategies} is_mobile={!isDesktop} />
+            </section>
+        </div>
     );
 });
 

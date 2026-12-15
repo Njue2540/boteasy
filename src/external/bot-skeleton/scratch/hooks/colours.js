@@ -35,6 +35,20 @@ const lightMode = () => {
         colourSecondary: '#000000',
         colourTertiary: '#0e0e0e',
     };
+
+    // Virtual Hook blocks: calm indigo, distinct from the trading block families.
+    workspace.Colours.VirtualHook = {
+        colour: '#dbe4ff',
+        colourSecondary: '#eef2ff',
+        colourTertiary: '#4f46e5',
+    };
+
+    // Digits blocks: warm amber, matching the Digits panel accent.
+    workspace.Colours.Digits = {
+        colour: '#ffe7c2',
+        colourSecondary: '#fff3e0',
+        colourTertiary: '#b45309',
+    };
 };
 
 export const setColors = () => lightMode();

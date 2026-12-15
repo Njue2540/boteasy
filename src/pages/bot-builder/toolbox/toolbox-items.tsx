@@ -170,7 +170,35 @@ export const ToolboxItems = () =>
                 <Block type='after_purchase' />
                 <Block type='trade_again' />
             </Category>
-
+            <Category id='analysis_logic' name={localize('Analysis Logic 🤖')}>
+                <Block type='virtual_hook' />
+                <Block type='virtual_hook_condition'>
+                    <Value name='CONDITION'>
+                        <Shadow type='logic_boolean'>
+                            <Field name='BOOL'>FALSE</Field>
+                        </Shadow>
+                    </Value>
+                </Block>
+                <Block type='virtual_hook_outcome' />
+                <Block type='virtual_hook_fixed_count' />
+                <Block type='virtual_hook_hybrid'>
+                    <Value name='CONDITION'>
+                        <Shadow type='logic_boolean'>
+                            <Field name='BOOL'>FALSE</Field>
+                        </Shadow>
+                    </Value>
+                </Block>
+            </Category>
+            <Category id='digits_money' name={localize('Stake & prediction')}>
+                <Block type='digits_set_stake' />
+                <Block type='digits_set_reset_stake' />
+                <Block type='digits_set_prediction_before' />
+                <Block type='digits_set_prediction_after' />
+                <Block type='digits_set_take_profit' />
+                <Block type='digits_set_martingale' />
+                <Block type='digits_stake_value' />
+                <Block type='digits_prediction_value' />
+            </Category>
             <Category id='analysis' name={localize('Analysis')}>
                 <Category id='indicators' name={localize('Indicators')}>
                     <Block type='sma_statement'>
@@ -446,6 +474,14 @@ export const ToolboxItems = () =>
                         </Value>
                     </Block>
                     <Block type='notify'>
+                        <Field name='NOTIFICATION_TYPE'>success</Field>
+                        <Value name='MESSAGE'>
+                            <Shadow type='text'>
+                                <Field name='TEXT'>abc</Field>
+                            </Shadow>
+                        </Value>
+                    </Block>
+                    <Block type='sweet_alert'>
                         <Field name='NOTIFICATION_TYPE'>success</Field>
                         <Value name='MESSAGE'>
                             <Shadow type='text'>
