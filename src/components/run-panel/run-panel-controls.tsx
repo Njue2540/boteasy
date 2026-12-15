@@ -19,10 +19,9 @@ const RunPanelControls = observer(() => {
         <div className='run-panel__controls'>
             <Button
                 id='db-run-panel__pause-button'
-                className='run-panel__controls-button'
+                className='run-panel__controls-button run-panel__controls-button--pause'
                 disabled={!is_running || is_paused}
                 onClick={onPauseButtonClick}
-                secondary
             >
                 <span>
                     <Localize i18n_default_text='Pause' />
@@ -33,7 +32,6 @@ const RunPanelControls = observer(() => {
                 className='run-panel__controls-button run-panel__controls-button--resume'
                 disabled={!is_paused}
                 onClick={onResumeButtonClick}
-                has_effect
             >
                 <span>
                     <Localize i18n_default_text='Resume' />
