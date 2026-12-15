@@ -33,10 +33,66 @@
         color: var(--vh-muted);
     }
 
+    &__group {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    &__group-title {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--vh-muted);
+    }
+
+    &__group-count {
+        padding: 0.1rem 0.7rem;
+        font-size: 1.1rem;
+        letter-spacing: 0;
+        color: var(--vh-accent);
+        background: var(--vh-accent-soft);
+        border-radius: 999px;
+    }
+
     &__grid {
         display: grid;
         grid-template-columns: 1fr;
         gap: 1.2rem;
+    }
+
+    &__settings {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin: 0;
+    }
+
+    &__setting {
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        padding: 0.4rem 0.8rem;
+        background: var(--vh-surface-2);
+        border: 1px solid var(--vh-border);
+        border-radius: 0.8rem;
+    }
+
+    &__setting-label {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--vh-muted);
+    }
+
+    &__setting-value {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
     }
 
     &__card {
@@ -111,6 +167,14 @@
         &--busy {
             background: var(--vh-accent-strong);
         }
+    }
+
+    // The mobile tab panel is clipped by the dashboard layout, so the list gets
+    // its own scroll area and every bot stays reachable above the run drawer.
+    @media (width < 1024px) {
+        max-height: calc(100dvh - 25rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     @media (width >= 768px) {

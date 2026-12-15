@@ -33,7 +33,6 @@ const FAB_POSITION_KEY = 'digits_fab_position';
 const PANEL_POSITION_KEY = 'digits_panel_position';
 const EDGE_MARGIN = 8;
 const DRAG_THRESHOLD = 4;
-const RECENT_DIGITS = 12;
 
 const FALLBACK_MARKETS: TDigitsMarket[] = [
     { symbol: 'R_10', display_name: 'Volatility 10 Index' },
@@ -113,7 +112,8 @@ const DigitsPanel = observer(() => {
     const [symbol, setSymbol] = React.useState('R_50');
     const [percentages, setPercentages] = React.useState<number[]>(Array(10).fill(0));
     const [tick_count, setTickCount] = React.useState(0);
-    const [recent, setRecent] = React.useState<Array<{ id: number; digit: number }>>([]);
+    const [last_digit, setLastDigit] = React.useState<number | null>(null);
+    const [quote, setQuote] = React.useState<{ current: number; previous: number } | null>(null);
     const [api_tick, setApiTick] = React.useState(0);
     const [fab_position, setFabPosition] = React.useState<TPoint | null>(() => readPosition(FAB_POSITION_KEY));
     const [panel_position, setPanelPosition] = React.useState<TPoint | null>(() => readPosition(PANEL_POSITION_KEY));
@@ -175,7 +175,6 @@ const DigitsPanel = observer(() => {
 
         let cancelled = false;
         let subscription_id: string | null = null;
-        let tick_id = 0;
         const digits: number[] = [];
         const pip_sizes = (api_base as unknown as { pip_sizes?: Record<string, number> })?.pip_sizes;
         const pip_size = Number(pip_sizes?.[symbol] ?? 2);
@@ -193,16 +192,21 @@ const DigitsPanel = observer(() => {
         const seed = (prices: number[]) => {
             digits.length = 0;
             prices.forEach(price => digits.push(lastDigitOf(Number(price), pip_size)));
-            setRecent(digits.slice(-RECENT_DIGITS).map((digit, index) => ({ id: index - RECENT_DIGITS, digit })));
-            tick_id = 0;
+            if (digits.length) setLastDigit(digits[digits.length - 1]);
+            if (prices.length) {
+                setQuote({
+                    current: Number(prices[prices.length - 1]),
+                    previous: Number(prices[prices.length - 2] ?? prices[prices.length - 1]),
+                });
+            }
             apply();
         };
 
-        const pushDigit = (digit: number) => {
+        const pushDigit = (digit: number, price: number) => {
             digits.push(digit);
             if (digits.length > 1000) digits.shift();
-            tick_id += 1;
-            setRecent(previous => [...previous, { id: tick_id, digit }].slice(-RECENT_DIGITS));
+            setLastDigit(digit);
+            setQuote(previous => ({ current: price, previous: previous?.current ?? price }));
             apply();
         };
 
@@ -222,7 +226,8 @@ const DigitsPanel = observer(() => {
                 .data;
             if (cancelled || data?.msg_type !== 'tick' || data.tick?.symbol !== symbol) return;
             if (data.tick.id) subscription_id = data.tick.id;
-            pushDigit(lastDigitOf(Number(data.tick.quote), pip_size));
+            const quote = Number(data.tick.quote);
+            pushDigit(lastDigitOf(quote, pip_size), quote);
         });
 
         let interval: ReturnType<typeof setInterval> | undefined;
@@ -390,6 +395,7 @@ const DigitsPanel = observer(() => {
     const highest = percentages.indexOf(Math.max(...percentages));
     const lowest = percentages.indexOf(Math.min(...percentages));
     const has_data = tick_count > 0;
+    const is_falling = !!quote && quote.current < quote.previous;
 
     const fab_style: React.CSSProperties = fab_position
         ? { left: `${fab_position.x}px`, top: `${fab_position.y}px`, right: 'auto', bottom: 'auto' }
@@ -440,16 +446,37 @@ const DigitsPanel = observer(() => {
                         onPointerUp={onPanelPointerUp}
                         onPointerCancel={onPanelPointerUp}
                     >
-                        <span className='digits-panel__dot' aria-hidden='true' />
-                        <div className='digits-panel__title-group'>
-                            <h2 className='digits-panel__title'>
-                                {selected_market?.display_name ?? localize('Volatility Index')}
-                            </h2>
+                        <div className='digits-panel__market'>
+                            <div className='digits-panel__title-row'>
+                                <span className='digits-panel__dot' aria-hidden='true' />
+                                <h2 className='digits-panel__title'>
+                                    {selected_market?.display_name ?? localize('Volatility Index')}
+                                </h2>
+                            </div>
+                            <div className='digits-panel__price-row'>
+                                <span
+                                    className={classNames('digits-panel__price', {
+                                        'digits-panel__price--down': is_falling,
+                                    })}
+                                >
+                                    {quote ? quote.current.toFixed(2) : '—'}
+                                </span>
+                                <span
+                                    className={classNames('digits-panel__price-arrow', {
+                                        'digits-panel__price-arrow--down': is_falling,
+                                    })}
+                                    aria-hidden='true'
+                                />
+                            </div>
                             <p className='digits-panel__subtitle'>
                                 {has_data
                                     ? `${is_locked ? localize('LOCKED') : localize('LIVE')} · ${tick_count} ${localize('TICKS')}`
                                     : localize('Loading ticks…')}
                             </p>
+                        </div>
+                        <div className='digits-panel__last'>
+                            <span className='digits-panel__last-label'>{localize('Last digit')}</span>
+                            <span className='digits-panel__last-box'>{last_digit ?? '—'}</span>
                         </div>
                     </header>
 
@@ -485,14 +512,6 @@ const DigitsPanel = observer(() => {
                         </button>
                     </div>
 
-                    <div className='digits-panel__ticker' aria-label={localize('Last digits')}>
-                        {recent.map(item => (
-                            <span key={item.id} className='digits-panel__tick'>
-                                {item.digit}
-                            </span>
-                        ))}
-                    </div>
-
                     <div className='digits-panel__grid'>
                         {percentages.map((percentage, digit) => (
                             <div key={digit} className='digits-panel__cell'>
@@ -509,8 +528,8 @@ const DigitsPanel = observer(() => {
                                         {has_data ? `${percentage.toFixed(1)}%` : '—'}
                                     </span>
                                 </div>
-                                {has_data && digit === highest && (
-                                    <span className='digits-panel__marker' aria-hidden='true' />
+                                {has_data && digit === last_digit && (
+                                    <span key={`marker-${last_digit}`} className='digits-panel__marker' aria-hidden='true' />
                                 )}
                             </div>
                         ))}

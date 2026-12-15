@@ -91,7 +91,10 @@ SETTERS.forEach(({ type, message, api, value, min, max, precision }) => {
 
     defineDigitsGenerator(type, block => {
         const amount = Number(block.getFieldValue('VALUE'));
-        return `Digits.${api}(${Number.isFinite(amount) ? amount : value});\n`;
+        const literal = Number.isFinite(amount) ? amount : value;
+        // Every setting is generated as a variable first, so the value stays
+        // readable and can be reused by later blocks, then handed to the engine.
+        return `var digits_${api} = ${literal};\nDigits.${api}(digits_${api});\n`;
     });
 });
 

@@ -189,27 +189,15 @@ export const ToolboxItems = () =>
                     </Value>
                 </Block>
             </Category>
-            <Category id='digits' name={localize('Digits')}>
-                <Block type='digits_last_digits' />
-                <Block type='digits_condition' />
-                <Block type='digits_entry' />
+            <Category id='digits_money' name={localize('Stake & prediction')}>
+                <Block type='digits_set_stake' />
+                <Block type='digits_set_reset_stake' />
+                <Block type='digits_set_prediction_before' />
+                <Block type='digits_set_prediction_after' />
+                <Block type='digits_set_take_profit' />
+                <Block type='digits_set_martingale' />
                 <Block type='digits_stake_value' />
                 <Block type='digits_prediction_value' />
-                <Block type='digits_after_trade'>
-                    <Value name='PROFIT'>
-                        <Block type='read_details'>
-                            <Field name='DETAIL_INDEX'>4</Field>
-                        </Block>
-                    </Value>
-                </Block>
-                <Category id='digits_money' name={localize('Stake & prediction')}>
-                    <Block type='digits_set_stake' />
-                    <Block type='digits_set_reset_stake' />
-                    <Block type='digits_set_prediction_before' />
-                    <Block type='digits_set_prediction_after' />
-                    <Block type='digits_set_take_profit' />
-                    <Block type='digits_set_martingale' />
-                </Category>
             </Category>
             <Category id='analysis' name={localize('Analysis')}>
                 <Category id='indicators' name={localize('Indicators')}>

@@ -74,6 +74,13 @@ describe('Digits blocks', () => {
     it('returns the shared entry readiness as a Boolean value', () => {
         expect(generator.forBlock.digits_entry(fakeBlock({}))).toEqual(['Digits.ready()', 0]);
     });
+
+    it('generates every money setting as a variable before applying it', () => {
+        const code = generator.forBlock.digits_set_stake(fakeBlock({ VALUE: '0.5' })) as string;
+
+        expect(code).toContain('var digits_stake = 0.5;');
+        expect(code).toContain('Digits.stake(digits_stake);');
+    });
 });
 
 export {};

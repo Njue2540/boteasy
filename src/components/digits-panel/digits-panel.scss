@@ -88,8 +88,9 @@
 
     &__head {
         display: flex;
-        align-items: center;
-        gap: 1rem;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.2rem;
         padding-bottom: 1.4rem;
         border-bottom: 1px solid var(--vh-border);
         cursor: grab;
@@ -101,34 +102,102 @@
         cursor: grabbing;
     }
 
+    &__market {
+        min-width: 0;
+    }
+
+    &__title-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-width: 0;
+    }
+
     &__dot {
         flex: 0 0 auto;
-        width: 1.8rem;
-        height: 1.8rem;
+        width: 1.4rem;
+        height: 1.4rem;
         background: var(--vh-success);
         border-radius: 50%;
         box-shadow: 0 0 0 5px var(--vh-success-soft);
     }
 
-    &__title-group {
-        min-width: 0;
-    }
-
     &__title {
         margin: 0;
         overflow: hidden;
-        font-size: 1.8rem;
+        font-size: 1.6rem;
         font-weight: 700;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
+    &__price-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 0.4rem;
+    }
+
+    &__price {
+        font-size: 2.4rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--vh-success);
+
+        &--down {
+            color: var(--vh-danger);
+        }
+    }
+
+    &__price-arrow {
+        width: 0;
+        height: 0;
+        border-right: 0.6rem solid transparent;
+        border-bottom: 0.9rem solid var(--vh-success);
+        border-left: 0.6rem solid transparent;
+
+        &--down {
+            border-top: 0.9rem solid var(--vh-danger);
+            border-bottom: none;
+        }
+    }
+
     &__subtitle {
-        margin: 0.2rem 0 0;
+        margin: 0.4rem 0 0;
         font-size: 1.2rem;
         font-weight: 600;
         letter-spacing: 0.06em;
         color: var(--vh-muted);
+    }
+
+    &__last {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    &__last-label {
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--vh-muted);
+    }
+
+    &__last-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 5rem;
+        height: 5rem;
+        font-size: 2.6rem;
+        font-weight: 700;
+        color: var(--vh-accent);
+        background: var(--vh-accent-soft);
+        border: 2px solid var(--vh-accent);
+        border-radius: 1.2rem;
     }
 
     &__controls {
@@ -178,36 +247,6 @@
         font-size: 1.6rem;
     }
 
-    &__ticker {
-        display: flex;
-        justify-content: flex-end;
-        gap: 0.4rem;
-        padding: 0 0 1rem;
-        overflow: hidden;
-    }
-
-    &__tick {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.4rem;
-        height: 2.8rem;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: var(--vh-text);
-        background: var(--vh-surface-2);
-        border: 1px solid var(--vh-border);
-        border-radius: 0.8rem;
-        animation: digits-tick-in 0.25s ease-out;
-
-        &:last-child {
-            color: #fff;
-            background: var(--vh-accent);
-            border-color: var(--vh-accent);
-        }
-    }
-
     &__grid {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -227,7 +266,8 @@
         height: 0;
         border-right: 0.6rem solid transparent;
         border-left: 0.6rem solid transparent;
-        border-top: 0.8rem solid var(--vh-text);
+        border-top: 0.9rem solid var(--vh-text);
+        animation: digits-marker-move 0.35s ease-out;
     }
 
     &__digit {
@@ -287,14 +327,14 @@
     }
 }
 
-@keyframes digits-tick-in {
+@keyframes digits-marker-move {
     from {
         opacity: 0;
-        transform: translateX(1.2rem) scale(0.85);
+        transform: translateY(-0.6rem) scale(0.6);
     }
 
     to {
         opacity: 1;
-        transform: translateX(0) scale(1);
+        transform: translateY(0) scale(1);
     }
 }
