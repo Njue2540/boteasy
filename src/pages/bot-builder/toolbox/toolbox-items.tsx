@@ -471,6 +471,14 @@ export const ToolboxItems = () =>
                             </Shadow>
                         </Value>
                     </Block>
+                    <Block type='sweet_alert'>
+                        <Field name='NOTIFICATION_TYPE'>success</Field>
+                        <Value name='MESSAGE'>
+                            <Shadow type='text'>
+                                <Field name='TEXT'>abc</Field>
+                            </Shadow>
+                        </Value>
+                    </Block>
                     <Block type='notify_telegram'>
                         <Value name='TELEGRAM_ACCESS_TOKEN'>
                             <Shadow type='text'>

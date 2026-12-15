@@ -56,6 +56,7 @@ export interface IJournalStore {
     onLogSuccess: (message: TlogSuccess) => void;
     onError: (message: Error | string) => void;
     onNotify: (data: TNotifyData) => void;
+    onSweetAlert: (data: TMessage) => void;
     pushMessage: (message: string, message_type: string, className: string, extra?: TExtra) => void;
     updateStatMessage: (
         message: string,
@@ -86,6 +87,7 @@ export default class JournalStore {
             onLogSuccess: action.bound,
             onError: action.bound,
             onNotify: action.bound,
+            onSweetAlert: action.bound,
             pushMessage: action.bound,
             filtered_messages: computed,
             getServerTime: action.bound,
@@ -244,6 +246,10 @@ export default class JournalStore {
         this.pushMessage(message, message_type || MessageTypes.NOTIFY, className);
         this.playAudio(sound);
         showSweetAlertNotification(message, className);
+    }
+
+    onSweetAlert(data: TMessage) {
+        showSweetAlertNotification(data.message, data.className);
     }
 
     pushMessage(

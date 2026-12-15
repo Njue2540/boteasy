@@ -43,6 +43,22 @@ const Toolbox = observer(() => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // Close the mobile blocks menu once a block lands in the trading workspace.
+    React.useEffect(() => {
+        const workspace = window.Blockly?.derivWorkspace;
+        if (isDesktop || !workspace) return undefined;
+
+        const handle_block_create = (event: { type: string }) => {
+            if (event.type !== window.Blockly.Events.BLOCK_CREATE) return;
+            if (!toolbox.is_mobile_toolbox_open && !flyout.is_visible) return;
+            setMobileToolboxOpen(false);
+            setVisibility(false);
+        };
+
+        workspace.addChangeListener(handle_block_create);
+        return () => workspace.removeChangeListener(handle_block_create);
+    }, [isDesktop, flyout, setMobileToolboxOpen, setVisibility, toolbox]);
+
     // On mobile the blocks menu is a slide-over panel opened from the toolbar.
     return (
         <div

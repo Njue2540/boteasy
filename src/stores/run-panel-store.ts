@@ -838,6 +838,7 @@ export default class RunPanelStore {
 
         observer.register('ui.log.error', handleUiLogError);
         observer.register('ui.log.notify', journal.onNotify);
+        observer.register('ui.log.sweetalert', journal.onSweetAlert);
         observer.register('ui.log.success', journal.onLogSuccess);
         observer.register('client.invalid_token', this.handleInvalidToken);
     };
@@ -855,6 +856,7 @@ export default class RunPanelStore {
 
         observer.unregisterAll('ui.log.error');
         observer.unregisterAll('ui.log.notify');
+        observer.unregisterAll('ui.log.sweetalert');
         observer.unregisterAll('ui.log.success');
         observer.unregisterAll('client.invalid_token');
     };
