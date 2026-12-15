@@ -1,8 +1,12 @@
 @use 'components/shared/styles/mixins' as *;
 
 /**
-* @define -panel
-**/
+ * Run panel — modern design.
+ *
+ * The drawer keeps its layout contract (fixed width on desktop, full-width
+ * sheet on mobile) but the surfaces, tabs, statistics and footer follow the
+ * app's clean design language: rounded cards, quiet borders, one accent.
+ */
 .run-panel {
     height: 0;
 
@@ -25,34 +29,81 @@
                 position: unset;
             }
         }
-
-        /* Fix for iOS devices to prevent run panel overlap */
-        // @supports (-webkit-touch-callout: none) {
-        //     &--mobile {
-        //         //height: calc(100% - env(safe-area-inset-bottom, 0));
-        //         //padding-bottom: env(safe-area-inset-bottom, 0);
-        //     }
-        // }
     }
+
+    /* ---------- Tabs ---------- */
+
+    &__content {
+        display: flex;
+        justify-content: space-between;
+        flex-direction: column;
+        overflow: hidden !important;
+        background: var(--vh-surface, var(--general-main-1));
+
+        .dc-tabs__list {
+            gap: 0.4rem;
+            padding: 0.8rem 1.2rem;
+            border-bottom: 1px solid var(--vh-border, var(--general-section-1));
+            background: transparent;
+            justify-content: flex-start;
+        }
+
+        .dc-tabs__item {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            height: 3.6rem;
+            padding: 0 1.4rem;
+            border-radius: 999px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--vh-muted, var(--text-less-prominent));
+            transition:
+                background 0.15s ease,
+                color 0.15s ease;
+
+            &:hover:not(.dc-tabs__active) {
+                background: var(--vh-surface-2, var(--general-section-2));
+                color: var(--vh-text, var(--text-prominent));
+            }
+        }
+
+        .dc-tabs__active {
+            background: var(--vh-accent-soft, var(--transparent-info));
+            color: var(--vh-accent, var(--brand-primary)) !important;
+            font-weight: 700;
+        }
+
+        .dc-tabs__active-line {
+            display: none;
+        }
+    }
+
+    /* ---------- Statistics ---------- */
 
     &__tile {
         @include flex-center;
 
         flex-direction: column;
         height: 100%;
+        padding: 0.4rem 0.2rem;
 
         &-title {
-            min-height: 1.8rem;
-            margin-bottom: 4px;
-
-            @include typeface(--small-center-bold-black, none);
+            min-height: 1.6rem;
+            margin-bottom: 0.2rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--vh-muted, var(--text-less-prominent));
         }
 
         &-content {
-            height: 18px;
-            margin-bottom: 4px;
-
-            @include typeface(--small-center-normal-black, none);
+            height: 1.8rem;
+            margin-bottom: 0.4rem;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--vh-text, var(--text-prominent));
         }
     }
 
@@ -61,13 +112,15 @@
 
         flex-direction: column;
         width: 35rem;
-        background-color: var(--general-section-2);
+        background: var(--vh-surface, var(--general-section-2));
+        border-top: 1px solid var(--vh-border, var(--general-section-1));
 
         @include mobile-or-tablet-screen {
             margin: 0;
             position: fixed;
+            border-radius: 1.6rem 1.6rem 0 0;
+            box-shadow: 0 -6px 24px rgb(17 24 39 / 8%);
 
-            /* Fix for iOS devices to prevent stats panel overlap */
             @supports (-webkit-touch-callout: none) {
                 padding-bottom: env(safe-area-inset-bottom, 0);
             }
@@ -77,34 +130,50 @@
             @include flex-center(center, flex-start);
 
             width: 33%;
-            padding: 16px 0 2px;
+            padding: 1.4rem 0 0.2rem;
             cursor: pointer;
-            color: var(--text-general);
+            color: var(--vh-muted, var(--text-general));
             -webkit-tap-highlight-color: transparent;
 
             &-item {
                 display: inline-block;
-                border-bottom: 1px dotted var(--text-general);
+                font-size: 1.1rem;
+                font-weight: 600;
+                border-bottom: 1px dotted var(--vh-muted, var(--text-general));
+            }
+
+            &:hover {
+                color: var(--vh-accent, var(--brand-primary));
+
+                .run-panel__stat--info-item {
+                    border-bottom-color: var(--vh-accent, var(--brand-primary));
+                }
             }
         }
 
         &--tiles {
             width: 100%;
             display: grid;
-            grid-template: 64px 64px / 1fr 1fr 1fr;
+            grid-template: 6.6rem 6.6rem / 1fr 1fr 1fr;
+            gap: 0.6rem;
+            padding: 1rem 1.2rem 1.2rem;
+
+            @include mobile-or-tablet-screen {
+                gap: 0.4rem;
+                padding: 0.8rem 0.8rem 1rem;
+            }
         }
 
         &-amount {
-            @include typeface(--small-center-normal-black, none);
+            font-size: 1.35rem;
+            font-weight: 700;
 
             &--positive {
-                font-weight: bold;
-                color: var(--text-profit-success);
+                color: var(--vh-success, var(--text-profit-success));
             }
 
             &--negative {
-                font-weight: bold;
-                color: var(--text-loss-danger);
+                color: var(--vh-danger, var(--text-loss-danger));
             }
         }
 
@@ -114,32 +183,23 @@
         }
     }
 
+    /* ---------- Footer ---------- */
+
     &__footer {
         text-align: center;
 
         @include flex-center(space-between);
 
         flex-direction: column;
+        background: var(--vh-surface, var(--general-main-1));
+        border-top: 1px solid var(--vh-border, var(--general-section-1));
 
         &-button {
             width: 318px;
-            height: 32px !important;
-            margin: 12px 24px;
-        }
-    }
-
-    &__content {
-        display: flex;
-        justify-content: space-between;
-        flex-direction: column;
-        overflow: hidden !important;
-
-        .dc-tabs {
-            &__item {
-                overflow: hidden;
-                text-overflow: ellipsis;
-                padding: 0 0.8rem;
-            }
+            height: 3.6rem !important;
+            margin: 1.2rem 2.4rem;
+            border-radius: 1rem;
+            font-weight: 600;
         }
     }
 
@@ -168,7 +228,6 @@
                 width: 100vw;
                 padding: 0.4rem 0;
 
-                /* Fix for iOS devices to prevent tab content overlap with bottom controls */
                 @supports (-webkit-touch-callout: none) {
                     bottom: calc(15.7rem + env(safe-area-inset-bottom, 0));
                 }
@@ -181,11 +240,14 @@
     }
 
     &__clear-button {
+        border-radius: 0.9rem !important;
+        font-weight: 600;
+
         @include mobile-or-tablet-screen {
             position: absolute !important;
             top: 0.5rem;
             right: 1.6rem;
-            height: 2.6rem !important;
+            height: 2.8rem !important;
             min-width: 8rem;
         }
     }
@@ -199,17 +261,15 @@
         position: fixed;
         bottom: 0;
         width: 100%;
-        background-color: var(--general-main-1);
-        border-top: solid 2px var(--general-section-1);
+        background-color: var(--vh-surface, var(--general-main-1));
+        border-top: solid 1px var(--vh-border, var(--general-section-1));
         z-index: 8;
 
-        /* Fix for iOS devices to respect safe area */
         @supports (-webkit-touch-callout: none) {
             bottom: env(safe-area-inset-bottom, 0);
             padding-bottom: env(safe-area-inset-bottom, 0);
         }
 
-        /* Additional class for iOS detection via JS */
         &.ios-device {
             bottom: env(safe-area-inset-bottom, 0);
             padding-bottom: env(safe-area-inset-bottom, 0);
@@ -227,7 +287,6 @@
             padding: 0.8rem 0;
         }
 
-        /* Fix for iOS devices to ensure buttons are properly sized */
         @supports (-webkit-touch-callout: none) {
             height: auto;
             min-height: 6rem;
@@ -237,13 +296,13 @@
     &__stop-button,
     &__run-button {
         width: 40%;
-        border-radius: 4px 0 0 4px !important;
+        border-radius: 1rem 0 0 1rem !important;
     }
 
     &__animation {
         width: 100%;
         height: 4rem;
-        border-radius: 0 4px 4px 0;
+        border-radius: 0 1rem 1rem 0;
     }
 }
 
@@ -303,9 +362,8 @@
         left: 0;
         bottom: 0;
         padding: 1.4rem;
-        border-top: 2px solid var(--general-section-2);
+        border-top: 1px solid var(--vh-border, var(--general-section-2));
 
-        /* Fix for iOS devices to respect safe area */
         @supports (-webkit-touch-callout: none) {
             bottom: env(safe-area-inset-bottom, 0);
             padding-bottom: calc(1.4rem + env(safe-area-inset-bottom, 0));
@@ -317,7 +375,6 @@
             bottom: 40px;
             left: 0;
 
-            /* Fix for iOS devices on mobile */
             @supports (-webkit-touch-callout: none) {
                 bottom: calc(40px + env(safe-area-inset-bottom, 0));
             }
@@ -401,6 +458,7 @@
         width: 44rem !important;
         font-size: 1.6rem;
         padding: 2.4rem;
+        border-radius: 1.6rem;
 
         &--mobile {
             font-size: 1.6rem !important;

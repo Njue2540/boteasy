@@ -160,6 +160,41 @@ body {
     }
 }
 
+/* ---------- Shared primitives ---------- */
+
+.dc-btn {
+    border-radius: 1rem;
+    font-weight: 600;
+}
+
+.dc-btn--secondary {
+    border: 1px solid var(--vh-border);
+    background: var(--vh-surface-2);
+    color: var(--vh-text);
+
+    &:hover {
+        border-color: var(--vh-accent);
+        background: var(--vh-surface-2);
+        color: var(--vh-accent);
+    }
+}
+
+.input-wrapper__input,
+.dc-input {
+    border-radius: 1rem;
+}
+
+.dc-modal__container,
+.dc-dialog__dialog {
+    border-radius: 1.8rem;
+}
+
+.dc-themed-scrollbars__track--vertical {
+    width: 0.6rem;
+    border-radius: 999px;
+    background: var(--vh-border);
+}
+
 /* ---------- Bot builder toolbar ---------- */
 
 .bot-builder .toolbar__btn,

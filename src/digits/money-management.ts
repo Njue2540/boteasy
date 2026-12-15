@@ -85,31 +85,41 @@ export const isDigitsStopped = (): boolean => state.stopped;
 const signed = (value: number) => `${value > 0 ? '+' : ''}${round2(value).toFixed(2)}`;
 
 /**
+ * The prediction always follows the latest settled result: a win arms the
+ * "before loss" digit, a loss arms the "after loss" digit straight away.
+ */
+const applyPrediction = (won: boolean) => {
+    state.current_prediction = won ? state.settings.prediction_before_loss : state.settings.prediction_after_loss;
+};
+
+/**
  * Applies one trade result and returns the journal line.
- * `is_virtual` marks a mirrored hook trade: it is reported but changes nothing.
+ * `is_virtual` marks a mirrored hook trade: it only moves the prediction (so the
+ * next trade reacts to that win or loss immediately), never the stake or profit.
  */
 export const applyDigitsResult = (profit: unknown, is_virtual?: unknown): string => {
     const result = round2(toNumber(profit, 0));
 
     if (is_virtual === true || is_virtual === 'true') {
-        return `Digits virtual ${result > 0 ? 'win' : 'loss'} ${signed(result)} · stake held at ${state.current_stake.toFixed(2)}`;
+        applyPrediction(result > 0);
+        return `Digits virtual ${result > 0 ? 'win' : 'loss'} ${signed(result)} · stake held at ${state.current_stake.toFixed(2)} · prediction → ${state.current_prediction}`;
     }
 
     if (result > 0) {
         state.total_profit = round2(state.total_profit + result);
         state.current_stake = state.settings.reset_stake;
-        state.current_prediction = state.settings.prediction_before_loss;
+        applyPrediction(true);
     } else if (result < 0) {
         state.total_profit = round2(state.total_profit + result);
         state.current_stake = round2(state.current_stake * state.settings.martingale);
-        state.current_prediction = state.settings.prediction_after_loss;
+        applyPrediction(false);
     }
 
     state.stopped = state.settings.take_profit > 0 && state.total_profit >= state.settings.take_profit;
 
     const verdict =
         result > 0
-            ? `win ${signed(result)} · stake → reset ${state.current_stake.toFixed(2)}`
+            ? `win ${signed(result)} · stake → reset ${state.current_stake.toFixed(2)} · prediction → ${state.current_prediction}`
             : result < 0
               ? `loss ${signed(result)} · stake → ${state.current_stake.toFixed(2)} · prediction → ${state.current_prediction}`
               : `flat · stake ${state.current_stake.toFixed(2)}`;
