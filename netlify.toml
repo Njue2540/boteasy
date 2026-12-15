@@ -1,0 +1,20 @@
+# Netlify build for this Rsbuild + React Router single-page app.
+#
+# Rsbuild is not one of Netlify's auto-detected frameworks, so without this file
+# Netlify does not know the publish directory and ends up serving the repository
+# root. The root index.html is only a template — Rsbuild injects the bundle tags
+# at build time — so it renders an empty <div id="root"></div>: a blank page.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Routing is client-side (React Router), so unknown paths must return the app
+# shell. Netlify serves existing files (JS, CSS, chart assets) before applying
+# this rule.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

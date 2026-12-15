@@ -1,0 +1,7 @@
+node_modules/
+dist/
+
+# Local overrides only; .env.production is committed because it carries the
+# build-time Deriv app id.
+.env
+.env.local
