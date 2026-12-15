@@ -39,16 +39,23 @@
     &__table-row {
         display: flex;
         align-items: center;
-        font-size: 12px;
-        border-bottom: 1.5px solid var(--general-section-2);
+        font-size: 1.2rem;
+        border-bottom: 1px solid var(--vh-border, var(--general-section-2));
+
+        &:hover {
+            background: var(--vh-surface-2, var(--general-section-2));
+        }
     }
 
     &__table-header {
         position: sticky;
         top: 0;
-        background-color: var(--general-section-2);
-        font-size: 14px;
+        background-color: var(--vh-surface-2, var(--general-section-2));
+        color: var(--vh-muted, var(--text-less-prominent));
+        font-size: 1.1rem;
         font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
 
         .transaction-details-modal-desktop {
             &__table-cell {

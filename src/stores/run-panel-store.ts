@@ -39,6 +39,7 @@ export default class RunPanelStore {
             dialog_options: observable,
             has_open_contract: observable,
             is_running: observable,
+            is_paused: observable,
             is_statistics_info_modal_open: observable,
             is_drawer_open: observable,
             is_dialog_open: observable,
@@ -55,6 +56,8 @@ export default class RunPanelStore {
             setHasOpenContract: action,
             setIsRunning: action,
             onRunButtonClick: action,
+            onPauseButtonClick: action,
+            onResumeButtonClick: action,
             is_contract_buying_in_progress: observable,
             SetpurchaseInProgress: action,
             onStopButtonClick: action,
@@ -103,6 +106,7 @@ export default class RunPanelStore {
     dialog_options = {};
     has_open_contract = false;
     is_running = false;
+    is_paused = false;
     is_statistics_info_modal_open = false;
     is_drawer_open = true;
     is_dialog_open = false;
@@ -217,6 +221,18 @@ export default class RunPanelStore {
         this.setShowBotStopMessage(false);
     };
 
+    onPauseButtonClick = () => {
+        if (!this.is_running || this.is_paused) return;
+        this.dbot.pauseBot();
+        this.is_paused = true;
+    };
+
+    onResumeButtonClick = () => {
+        if (!this.is_paused) return;
+        this.dbot.resumeBot();
+        this.is_paused = false;
+    };
+
     onStopButtonClick = () => {
         this.is_contract_buying_in_progress = false;
         const { is_multiplier } = this.root_store.summary_card;
@@ -246,6 +262,7 @@ export default class RunPanelStore {
     stopBot = () => {
         const { ui } = this.core;
 
+        this.is_paused = false;
         this.dbot.stopBot();
 
         ui.setPromptHandler(false);
@@ -761,6 +778,7 @@ export default class RunPanelStore {
 
     setIsRunning = (is_running: boolean) => {
         this.is_running = is_running;
+        if (!is_running) this.is_paused = false;
     };
 
     onMount = () => {

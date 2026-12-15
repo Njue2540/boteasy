@@ -66,6 +66,34 @@ describe('Digits money management', () => {
         expect(getDigitsTotalProfit()).toBe(1.38);
     });
 
+    it('arms the after-loss prediction on a loss and reverts it on the very next win', () => {
+        setDigitsMoneySettings({ prediction_before_loss: 1, prediction_after_loss: 3, martingale: 2 });
+
+        applyDigitsResult(-0.5);
+        expect(getDigitsPrediction()).toBe(3);
+
+        applyDigitsResult(0.94, true);
+        expect(getDigitsPrediction()).toBe(1);
+    });
+
+    it('lets a mirrored result move the prediction without touching the stake', () => {
+        setDigitsMoneySettings({ stake: 0.5, martingale: 2, prediction_before_loss: 7, prediction_after_loss: 6 });
+
+        applyDigitsResult(-0.5);
+        expect(getDigitsStake()).toBe(1);
+        expect(getDigitsPrediction()).toBe(6);
+
+        const message = applyDigitsResult(-0.5, true);
+        expect(getDigitsStake()).toBe(1);
+        expect(getDigitsPrediction()).toBe(6);
+        expect(message).toContain('prediction → 6');
+
+        applyDigitsResult(0.94, true);
+        expect(getDigitsStake()).toBe(1);
+        expect(getDigitsPrediction()).toBe(7);
+        expect(getDigitsTotalProfit()).toBe(-0.5);
+    });
+
     it('never moves the stake for a virtual hook trade', () => {
         setDigitsMoneySettings({ stake: 0.5, martingale: 2 });
 

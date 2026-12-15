@@ -394,6 +394,23 @@ class DBot {
     }
 
     /**
+     * Suspends the strategy at its next step boundary. The session, ticks and any
+     * open contract keep running; only the strategy's execution is held.
+     */
+    pauseBot() {
+        if (!this.interpreter) return;
+        this.interpreter.pause();
+    }
+
+    /**
+     * Continues a paused strategy from the exact block it was paused on.
+     */
+    resumeBot() {
+        if (!this.interpreter) return;
+        this.interpreter.resume();
+    }
+
+    /**
      * Immediately instructs the interpreter to terminate the WS connection and bot.
      */
     async terminateBot() {

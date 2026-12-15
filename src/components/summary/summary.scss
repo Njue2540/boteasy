@@ -6,7 +6,7 @@
     align-items: center;
     flex-direction: column;
     justify-content: center;
-    background: linear-gradient(180deg, var(--general-section-2) 0%, rgb(242 243 244 / 0%) 80%);
+    background: var(--vh-surface, var(--general-main-1));
     width: 100%;
 
     @include desktop-screen {
@@ -32,27 +32,32 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        border-radius: $BORDER_RADIUS;
+        border-radius: 1.2rem;
+        border: 1px solid var(--vh-border, var(--general-section-1));
         width: 32%;
         max-width: 32%;
         text-align: center;
-        background-color: var(--general-section-1);
-        padding: 8px 8px 0;
+        background-color: var(--vh-surface-2, var(--general-section-1));
+        padding: 0.8rem 0.8rem 0;
         margin-bottom: 2%;
-        height: 56px;
+        height: 5.6rem;
 
         &-title {
-            height: 18px;
-            margin-bottom: 4px;
-
-            @include typeface(--small-center-bold-black, none);
+            height: 1.6rem;
+            margin-bottom: 0.2rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--vh-muted, var(--text-less-prominent));
         }
 
         &-content {
-            height: 18px;
-            margin-bottom: 4px;
-
-            @include typeface(--small-center-normal-black, none);
+            height: 1.8rem;
+            margin-bottom: 0.4rem;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--vh-text, var(--text-prominent));
         }
     }
 

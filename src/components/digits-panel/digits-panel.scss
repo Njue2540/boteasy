@@ -11,10 +11,10 @@
     font-size: 1.5rem;
     font-weight: 700;
     color: #fff;
-    background: #480606;
+    background: var(--vh-accent, #4f46e5);
     border: none;
     border-radius: 999px;
-    box-shadow: 0 8px 20px rgb(72 6 6 / 30%);
+    box-shadow: 0 8px 20px rgb(79 70 229 / 30%);
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -22,7 +22,7 @@
 
     &--dragging {
         cursor: grabbing;
-        box-shadow: 0 14px 30px rgb(72 6 6 / 45%);
+        box-shadow: 0 14px 30px rgb(79 70 229 / 45%);
         transition: none;
     }
 
@@ -59,6 +59,15 @@
     @media (width >= 1024px) {
         right: 2.4rem;
         bottom: 2.4rem;
+    }
+
+    /* Step aside while the mobile run panel sheet is open: the launcher would
+       otherwise sit on top of the statistics card. Closing the sheet brings it
+       back, and the Digits panel keeps its own close button. */
+    @media (width <= 1023px) {
+        .layout:has(.run-panel__container--mobile) & {
+            display: none;
+        }
     }
 }
 

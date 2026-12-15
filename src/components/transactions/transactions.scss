@@ -1,12 +1,19 @@
 @use 'sass:string';
-@use 'components/shared/styles/constants' as *;
 @use 'components/shared/styles/mixins' as *;
 
+/**
+ * Transactions list — modern run-panel design.
+ *
+ * Neutral surfaces, quiet dividers and coloured figures only: the virtual
+ * win/loss result is plain red/green text, never a filled pill.
+ */
 .transactions {
-    $transaction: &;
     $grid-template-columns: 0.8fr 1fr 1.1fr;
 
+    display: flex;
     flex-direction: column;
+    background: var(--vh-surface, var(--general-main-1));
+    color: var(--vh-text, var(--text-general));
 
     .ReactVirtualized__Grid__innerScrollContainer {
         & > :first-child,
@@ -17,9 +24,34 @@
         }
     }
 
+    /* ---------- Toolbar ---------- */
+
     .download__container {
+        gap: 0.8rem;
+        padding: 1.2rem 1.6rem;
+        border: 0;
+        border-bottom: 1px solid var(--vh-border, var(--general-section-1));
+
+        .dc-btn {
+            flex: 1;
+            height: 3.4rem;
+            border-radius: 1rem;
+            border: 1px solid var(--vh-border, var(--general-section-1));
+            background: var(--vh-surface-2, var(--general-section-2));
+            color: var(--vh-text, var(--text-general));
+            font-size: 1.2rem;
+            font-weight: 600;
+            box-shadow: none;
+
+            &:hover {
+                border-color: var(--vh-accent, var(--brand-primary));
+                color: var(--vh-accent, var(--brand-primary));
+                background: var(--vh-surface-2, var(--general-section-2));
+            }
+        }
+
         &__view-detail-button {
-            margin-inline-start: 12px;
+            margin-inline-start: 0;
         }
     }
 
@@ -30,11 +62,14 @@
         }
     }
 
+    /* ---------- Empty state ---------- */
+
     &-empty {
         height: 100%;
         display: flex;
         flex-direction: column;
         justify-content: center;
+        padding: 2.4rem 1.6rem;
 
         &-box {
             display: grid;
@@ -44,6 +79,7 @@
 
         &__header {
             padding: 0.8rem;
+            color: var(--vh-text, var(--text-prominent));
         }
 
         &__icon-box {
@@ -54,7 +90,7 @@
             svg {
                 g {
                     path {
-                        fill: var(--text-less-prominent);
+                        fill: var(--vh-muted, var(--text-less-prominent));
                     }
                 }
             }
@@ -65,11 +101,11 @@
         }
 
         &__message {
-            margin: 0 auto;
-            margin-bottom: 2rem;
+            margin: 0 auto 2rem;
 
             & .dc-text {
                 line-height: var(--text-lh-xxl);
+                color: var(--vh-muted, var(--text-less-prominent));
             }
         }
 
@@ -78,34 +114,39 @@
             margin-left: 2rem;
             font-size: var(--text-size-xxs);
             line-height: var(--text-lh-xl);
-            color: var(--text-less-prominent);
+            color: var(--vh-muted, var(--text-less-prominent));
         }
     }
 
+    /* ---------- Column header ---------- */
+
     &__header {
-        border-bottom: 1px solid var(--general-section-1);
+        border-bottom: 1px solid var(--vh-border, var(--general-section-1));
         width: 100%;
         display: grid;
-
-        @include typeface(--small-left-bold-black, none);
-
         grid-template-columns: $grid-template-columns;
         grid-template-areas: 'type spot profit';
-        padding: 0.8rem 1.6rem; // Equal l+r with transaction__item padding.
-        height: 6.4rem;
+        padding: 1.2rem 1.6rem;
+        height: auto;
         align-items: center;
+        background: var(--vh-surface-2, var(--general-section-2));
+        color: var(--vh-muted, var(--text-less-prominent));
 
         $header-grid-items: (string.unquote('type'), string.unquote('spot'), string.unquote('profit'));
 
         &-column {
             display: flex;
             align-items: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
             word-break: break-word;
 
             @include mobile-or-tablet-screen {
                 padding: 0.5rem;
                 justify-content: left;
-                text-align: center;
+                text-align: left;
                 margin-right: 0.2rem;
             }
         }
@@ -150,10 +191,12 @@
         }
     }
 
+    /* ---------- Rows ---------- */
+
     &__item {
         display: grid;
-        font-size: 12px;
-        grid-row-gap: 3px;
+        font-size: 1.2rem;
+        grid-row-gap: 0.3rem;
         grid-template-columns: $grid-template-columns;
         grid-template-rows: auto auto;
         grid-template-areas: ('trade-type entry-spot stake' 'trade-type exit-spot  profit');
@@ -168,29 +211,30 @@
             padding: 0 1.6rem;
             cursor: pointer;
             position: relative;
-            border-top: 1px solid var(--general-section-2);
+            border-bottom: 1px solid var(--vh-border, var(--general-section-2));
+            transition: background 0.15s ease;
 
             &:hover {
-                background-color: var(--state-hover);
+                background-color: var(--vh-surface-2, var(--state-hover));
             }
 
-            // Mirrored Virtual Hook trades: result accent plus tinted spots so a
-            // virtual row reads at a glance the way the Digits transactions do.
+            // Mirrored Virtual Hook trades: a slim result accent and tinted spots
+            // so a virtual row still reads at a glance.
             &--virtual-win {
-                box-shadow: inset 3px 0 0 var(--text-profit-success);
+                box-shadow: inset 3px 0 0 var(--vh-success, var(--text-profit-success));
 
                 .transactions__entry-spot,
                 .transactions__exit-spot {
-                    color: var(--text-profit-success);
+                    color: var(--vh-success, var(--text-profit-success));
                 }
             }
 
             &--virtual-loss {
-                box-shadow: inset 3px 0 0 $color-red-8;
+                box-shadow: inset 3px 0 0 var(--vh-danger, var(--text-loss-danger));
 
                 .transactions__entry-spot,
                 .transactions__exit-spot {
-                    color: var(--text-loss-danger);
+                    color: var(--vh-danger, var(--text-loss-danger));
                 }
             }
         }
@@ -219,13 +263,18 @@
         }
     }
 
+    &__stake {
+        color: var(--vh-muted, var(--text-less-prominent));
+        font-weight: 500;
+    }
+
     &__divider {
-        border-top: 1px solid var(--general-section-2);
-        padding: 8px 16px;
+        border-top: 0;
+        padding: 0.8rem 1.6rem;
 
         &-line {
-            height: 4px;
-            background-color: var(--general-section-2);
+            height: 1px;
+            background-color: var(--vh-border, var(--general-section-2));
         }
     }
 
@@ -269,12 +318,14 @@
     &__cell {
         display: flex;
         align-items: center;
-        color: var(--text-general);
+        color: var(--vh-text, var(--text-general));
     }
 
     &__profit {
+        font-weight: 700;
+
         &--win {
-            color: var(--text-profit-success);
+            color: var(--vh-success, var(--text-profit-success));
 
             &:before {
                 content: '+';
@@ -282,7 +333,7 @@
         }
 
         &--loss {
-            color: var(--text-loss-danger);
+            color: var(--vh-danger, var(--text-loss-danger));
 
             &:before {
                 content: '-';
@@ -290,30 +341,30 @@
         }
     }
 
+    // Virtual results are plain coloured text: no pill, no fill.
     &__virtual-badge {
         display: inline-flex;
         align-items: center;
-        padding: 0.2rem 0.8rem;
-        border-radius: 0.6rem;
+        background: none;
+        border: 0;
+        padding: 0;
         font-size: 1.2rem;
         font-weight: 700;
         line-height: 1.6rem;
         white-space: nowrap;
 
         &--win {
-            background-color: var(--transparent-success);
-            color: var(--text-profit-success);
+            color: var(--vh-success, var(--text-profit-success));
         }
 
         &--loss {
-            background-color: $color-red-8;
-            color: $color-white;
+            color: var(--vh-danger, var(--text-loss-danger));
         }
     }
 
     &__info {
         &-header {
-            font-weight: bold;
+            font-weight: 700;
         }
     }
 
