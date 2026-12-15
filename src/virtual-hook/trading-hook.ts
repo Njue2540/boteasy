@@ -125,6 +125,7 @@ export class VirtualHookTradingHook {
     private mode: TExecutionMode = 'real';
     private actual_losses = 0;
     private virtual_results: boolean[] = [];
+    private last_result_virtual = false;
     private listeners = new Set<() => void>();
 
     getConfig(): TVirtualHookConfig {
@@ -191,8 +192,17 @@ export class VirtualHookTradingHook {
         return this.getSnapshot();
     }
 
+    /**
+     * True when the most recently settled contract was a mirrored hook trade.
+     * The strategy blocks use it so a virtual result never moves the real stake.
+     */
+    lastWasVirtual(): boolean {
+        return this.last_result_virtual;
+    }
+
     /** Called by the engine once a real contract has been settled. */
     onActualResult(won: boolean): void {
+        this.last_result_virtual = false;
         if (!this.config.enabled || this.mode === 'virtual') return;
 
         this.actual_losses = won ? 0 : this.actual_losses + 1;
@@ -210,6 +220,7 @@ export class VirtualHookTradingHook {
 
     /** Called by the engine once a mirrored (virtual) trade has been settled. */
     onVirtualResult(won: boolean): void {
+        this.last_result_virtual = true;
         if (this.mode !== 'virtual') return;
 
         this.virtual_results.push(won);

@@ -2,7 +2,20 @@
  * Shared helpers for the Digits block family.
  */
 
-export const DIGITS_BLOCK_TYPES = ['digits_last_digits', 'digits_condition', 'digits_entry'];
+export const DIGITS_BLOCK_TYPES = [
+    'digits_last_digits',
+    'digits_condition',
+    'digits_entry',
+    'digits_set_stake',
+    'digits_set_reset_stake',
+    'digits_set_prediction_before',
+    'digits_set_prediction_after',
+    'digits_set_take_profit',
+    'digits_set_martingale',
+    'digits_stake_value',
+    'digits_prediction_value',
+    'digits_after_trade',
+];
 
 export const digitsColour = () => window.Blockly.Colours.Digits ?? window.Blockly.Colours.VirtualHook;
 

@@ -61,6 +61,8 @@ export const createVirtualHookInterface = () => ({
         return snapshot.mode;
     },
     state: (): string => virtualHook.getMode(),
+    /** True when the last settled contract was mirrored instead of bought. */
+    last_virtual: (): boolean => virtualHook.lastWasVirtual(),
     reset: (): string => {
         const snapshot = virtualHook.reset();
         journalHookState(snapshot);

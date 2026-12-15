@@ -33,6 +33,7 @@ const FAB_POSITION_KEY = 'digits_fab_position';
 const PANEL_POSITION_KEY = 'digits_panel_position';
 const EDGE_MARGIN = 8;
 const DRAG_THRESHOLD = 4;
+const RECENT_DIGITS = 12;
 
 const FALLBACK_MARKETS: TDigitsMarket[] = [
     { symbol: 'R_10', display_name: 'Volatility 10 Index' },
@@ -112,6 +113,8 @@ const DigitsPanel = observer(() => {
     const [symbol, setSymbol] = React.useState('R_50');
     const [percentages, setPercentages] = React.useState<number[]>(Array(10).fill(0));
     const [tick_count, setTickCount] = React.useState(0);
+    const [recent, setRecent] = React.useState<Array<{ id: number; digit: number }>>([]);
+    const [api_tick, setApiTick] = React.useState(0);
     const [fab_position, setFabPosition] = React.useState<TPoint | null>(() => readPosition(FAB_POSITION_KEY));
     const [panel_position, setPanelPosition] = React.useState<TPoint | null>(() => readPosition(PANEL_POSITION_KEY));
     const [is_dragging_fab, setDraggingFab] = React.useState(false);
@@ -159,49 +162,131 @@ const DigitsPanel = observer(() => {
 
     const selected_market = markets.find(market => market.symbol === symbol) ?? markets[0];
 
+    // Live ticker: seed the last 1,000 digits, then follow the tick stream so the
+    // strip slides one digit per tick the way Deriv's digits panel does.
     React.useEffect(() => {
         if (!is_open || is_locked) return;
 
+        const api = (api_base?.api as unknown) as {
+            send?: (request: unknown) => Promise<unknown>;
+            onMessage?: () => { subscribe: (listener: (message: unknown) => void) => { unsubscribe?: () => void } };
+        } | null;
+        if (!api?.send || !api?.onMessage) return;
+
         let cancelled = false;
+        let subscription_id: string | null = null;
+        let tick_id = 0;
+        const digits: number[] = [];
+        const pip_sizes = (api_base as unknown as { pip_sizes?: Record<string, number> })?.pip_sizes;
+        const pip_size = Number(pip_sizes?.[symbol] ?? 2);
 
-        const load = async () => {
-            const api = (api_base?.api as unknown) as {
-                send?: (request: unknown) => Promise<unknown>;
-            } | null;
-            if (!api?.send) return;
+        const apply = () => {
+            if (!digits.length) return;
+            const counts = Array(10).fill(0);
+            digits.forEach(digit => {
+                counts[digit] += 1;
+            });
+            setPercentages(counts.map(count => (count / digits.length) * 100));
+            setTickCount(digits.length);
+        };
 
+        const seed = (prices: number[]) => {
+            digits.length = 0;
+            prices.forEach(price => digits.push(lastDigitOf(Number(price), pip_size)));
+            setRecent(digits.slice(-RECENT_DIGITS).map((digit, index) => ({ id: index - RECENT_DIGITS, digit })));
+            tick_id = 0;
+            apply();
+        };
+
+        const pushDigit = (digit: number) => {
+            digits.push(digit);
+            if (digits.length > 1000) digits.shift();
+            tick_id += 1;
+            setRecent(previous => [...previous, { id: tick_id, digit }].slice(-RECENT_DIGITS));
+            apply();
+        };
+
+        const history = (subscribe: boolean) => {
+            const request: Record<string, unknown> = {
+                ticks_history: symbol,
+                count: 1000,
+                end: 'latest',
+                style: 'ticks',
+            };
+            if (subscribe) request.subscribe = 1;
+            return api.send?.(request) as Promise<unknown>;
+        };
+
+        const subscription = api.onMessage?.().subscribe(message => {
+            const data = (message as { data?: { msg_type?: string; tick?: { symbol?: string; quote?: number; id?: string } } })
+                .data;
+            if (cancelled || data?.msg_type !== 'tick' || data.tick?.symbol !== symbol) return;
+            if (data.tick.id) subscription_id = data.tick.id;
+            pushDigit(lastDigitOf(Number(data.tick.quote), pip_size));
+        });
+
+        let interval: ReturnType<typeof setInterval> | undefined;
+
+        const poll = () => {
             try {
-                const response = (await api.send({
-                    ticks_history: symbol,
-                    count: 1000,
-                    end: 'latest',
-                    style: 'ticks',
-                })) as { history?: { prices?: number[] } };
-                const prices = response?.history?.prices ?? [];
-                if (cancelled || !prices.length) return;
-
-                const pip_sizes = (api_base as unknown as { pip_sizes?: Record<string, number> })?.pip_sizes;
-                const pip_size = Number(pip_sizes?.[symbol] ?? 2);
-                const counts = Array(10).fill(0);
-                prices.forEach(price => {
-                    counts[lastDigitOf(price, pip_size)] += 1;
-                });
-
-                setPercentages(counts.map(count => (count / prices.length) * 100));
-                setTickCount(prices.length);
+                history(false)
+                    .then(response => {
+                        if (cancelled) return;
+                        const prices = (response as { history?: { prices?: number[] } })?.history?.prices ?? [];
+                        if (prices.length) seed(prices);
+                    })
+                    .catch(() => undefined);
             } catch {
-                // Market may be closed or the socket still connecting; keep the last values.
+                // Socket still connecting; the next poll retries.
             }
         };
 
-        load();
-        const interval = setInterval(load, 3000);
+        // Already subscribed or the socket is still connecting: poll instead.
+        const startPolling = () => {
+            if (cancelled || interval) return;
+            poll();
+            interval = setInterval(poll, 3000);
+        };
+
+        try {
+            history(true)
+                .then(response => {
+                    const payload = response as {
+                        history?: { prices?: number[] };
+                        subscription?: { id?: string };
+                    };
+                    if (cancelled) return;
+                    subscription_id = payload?.subscription?.id ?? subscription_id;
+                    const prices = payload?.history?.prices ?? [];
+                    if (prices.length) seed(prices);
+                    else startPolling();
+                })
+                .catch(startPolling);
+        } catch {
+            startPolling();
+        }
 
         return () => {
             cancelled = true;
-            clearInterval(interval);
+            if (interval) clearInterval(interval);
+            subscription?.unsubscribe?.();
+            if (subscription_id) {
+                try {
+                    api.send?.({ forget: subscription_id });
+                } catch {
+                    // Socket already closed.
+                }
+            }
         };
-    }, [is_open, is_locked, symbol]);
+    }, [is_open, is_locked, symbol, api_tick]);
+
+    // The market socket connects lazily: poll until it exists so the panel
+    // recovers instead of staying on "Loading ticks…".
+    React.useEffect(() => {
+        if (!is_open || api_base?.api) return;
+        const timer = setInterval(() => setApiTick(tick => tick + 1), 1500);
+        return () => clearInterval(timer);
+    }, [is_open, api_tick]);
 
     const startDrag = (
         event: React.PointerEvent<HTMLElement>,
@@ -398,6 +483,14 @@ const DigitsPanel = observer(() => {
                         >
                             ✕
                         </button>
+                    </div>
+
+                    <div className='digits-panel__ticker' aria-label={localize('Last digits')}>
+                        {recent.map(item => (
+                            <span key={item.id} className='digits-panel__tick'>
+                                {item.digit}
+                            </span>
+                        ))}
                     </div>
 
                     <div className='digits-panel__grid'>

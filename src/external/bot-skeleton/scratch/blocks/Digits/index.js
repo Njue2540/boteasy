@@ -1,6 +1,7 @@
 import './digits_last_digits';
 import './digits_condition';
 import './digits_entry';
+import './digits_money';
 import { assertDigitsGenerators } from './helpers';
 
 // Blocks are registered at import time (before any workspace is loaded) and the

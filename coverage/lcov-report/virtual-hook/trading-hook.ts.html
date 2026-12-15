@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">91.05% </span>
+                <span class="strong">90.74% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>285/313</span>
+                <span class='fraction'>294/324</span>
             </div>
         
             
@@ -37,16 +37,16 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">78.26% </span>
+                <span class="strong">75% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>18/23</span>
+                <span class='fraction'>18/24</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">91.05% </span>
+                <span class="strong">90.74% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>285/313</span>
+                <span class='fraction'>294/324</span>
             </div>
         
             
@@ -376,7 +376,18 @@
 <a name='L311'></a><a href='#L311'>311</a>
 <a name='L312'></a><a href='#L312'>312</a>
 <a name='L313'></a><a href='#L313'>313</a>
-<a name='L314'></a><a href='#L314'>314</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<a name='L314'></a><a href='#L314'>314</a>
+<a name='L315'></a><a href='#L315'>315</a>
+<a name='L316'></a><a href='#L316'>316</a>
+<a name='L317'></a><a href='#L317'>317</a>
+<a name='L318'></a><a href='#L318'>318</a>
+<a name='L319'></a><a href='#L319'>319</a>
+<a name='L320'></a><a href='#L320'>320</a>
+<a name='L321'></a><a href='#L321'>321</a>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -506,6 +517,7 @@
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
@@ -571,6 +583,15 @@
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">4x</span>
@@ -588,6 +609,7 @@
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-yes">20x</span>
@@ -816,6 +838,7 @@ export class VirtualHookTradingHook {
     private mode: TExecutionMode = 'real';
     private actual_losses = 0;
     private virtual_results: boolean[] = [];
+    private last_result_virtual = false;
     private listeners = new Set&lt;() =&gt; void&gt;();
 &nbsp;
 <span class="fstat-no" title="function not covered" >    getConfig(): TVirtualHookConfig {</span>
@@ -882,8 +905,17 @@ export class VirtualHookTradingHook {
 <span class="cstat-no" title="statement not covered" >        return this.getSnapshot();</span>
 <span class="cstat-no" title="statement not covered" >    }</span>
 &nbsp;
+    /**
+     * True when the most recently settled contract was a mirrored hook trade.
+     * The strategy blocks use it so a virtual result never moves the real stake.
+     */
+<span class="fstat-no" title="function not covered" >    lastWasVirtual(): boolean {</span>
+<span class="cstat-no" title="statement not covered" >        return this.last_result_virtual;</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+&nbsp;
     /** Called by the engine once a real contract has been settled. */
     onActualResult(won: boolean): void {
+        this.last_result_virtual = false;
         if (!this.config.enabled || this.mode === 'virtual') return;
 &nbsp;
         this.actual_losses = won <span class="branch-0 cbranch-no" title="branch not covered" >? 0 </span>: this.actual_losses + 1;
@@ -901,6 +933,7 @@ export class VirtualHookTradingHook {
 &nbsp;
     /** Called by the engine once a mirrored (virtual) trade has been settled. */
     onVirtualResult(won: boolean): void {
+        this.last_result_virtual = true;
         if (this.mode !== 'virtual') <span class="branch-0 cbranch-no" title="branch not covered" >return;</span>
 &nbsp;
         this.virtual_results.push(won);
@@ -1009,7 +1042,7 @@ export const virtualHookTrading = new VirtualHookTradingHook();
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-15T18:18:58.248Z
+                at 2026-12-15T18:53:01.159Z
             </div>
         <script src="../prettify.js"></script>
         <script>

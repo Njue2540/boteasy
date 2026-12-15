@@ -6,7 +6,7 @@ import { load, save_types } from '@/external/bot-skeleton';
 import { useStore } from '@/hooks/useStore';
 import type { TDigitsBarrier } from '@/digits/digits-engine';
 import { localize } from '@deriv-com/translations';
-import { buildDigitsBotXml } from './digits-bot-template';
+import { buildDigitsBotXml, buildDigitsRecoveryBotXml } from './digits-bot-template';
 import './free-bots.scss';
 
 type TFreeBot = {
@@ -14,6 +14,8 @@ type TFreeBot = {
     name: string;
     description: string;
     entry: string;
+    /** Recovery bots carry the stake / prediction schedule and the virtual hook. */
+    recovery?: boolean;
 };
 
 const FREE_BOTS: TFreeBot[] = [
@@ -49,6 +51,24 @@ const FREE_BOTS: TFreeBot[] = [
         ),
         entry: localize('Losing side: 8, 9'),
     },
+    {
+        barrier: 'under7',
+        name: localize('Digits Under 7 Recovery'),
+        description: localize(
+            'Under 7 at 0.5 stake, Under 6 after a loss, martingale ×2, take profit 0.5. Starts virtual and only buys after a virtual win.'
+        ),
+        entry: localize('Prediction 7 → 6'),
+        recovery: true,
+    },
+    {
+        barrier: 'under8',
+        name: localize('Digits Under 8 Recovery'),
+        description: localize(
+            'Under 8 at 0.5 stake, Under 6 after a loss, martingale ×2, take profit 0.5. Starts virtual and only buys after a virtual win.'
+        ),
+        entry: localize('Prediction 8 → 6'),
+        recovery: true,
+    },
 ];
 
 type TFreeBotsProps = {
@@ -66,7 +86,7 @@ const FreeBots = observer(({ handleTabChange }: TFreeBotsProps) => {
         setLoadingBarrier(bot.barrier);
         try {
             await load({
-                block_string: buildDigitsBotXml(bot.barrier),
+                block_string: bot.recovery ? buildDigitsRecoveryBotXml(bot.barrier) : buildDigitsBotXml(bot.barrier),
                 file_name: bot.name,
                 workspace,
                 from: save_types.UNSAVED,
