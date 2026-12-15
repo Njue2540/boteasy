@@ -15,11 +15,15 @@
     border: none;
     border-radius: 999px;
     box-shadow: 0 8px 20px rgb(72 6 6 / 30%);
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: box-shadow 0.15s ease;
 
-    &:active {
-        transform: scale(0.97);
+    &--dragging {
+        cursor: grabbing;
+        box-shadow: 0 14px 30px rgb(72 6 6 / 45%);
+        transition: none;
     }
 
     &__icon {
@@ -58,27 +62,29 @@
     }
 }
 
-.digits-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 1.2rem;
-    background: rgb(8 11 20 / 55%);
-    backdrop-filter: blur(2px);
-}
-
 .digits-panel {
-    width: 100%;
-    max-width: 46rem;
+    position: fixed;
+    right: 1.2rem;
+    bottom: 12rem;
+    z-index: 100;
+    width: min(46rem, calc(100vw - 2.4rem));
+    max-height: calc(100vh - 2.4rem);
     padding: 1.8rem;
+    overflow-y: auto;
     color: var(--vh-text);
     background: var(--vh-surface);
     border: 1px solid var(--vh-border);
     border-radius: 2rem;
     box-shadow: 0 24px 60px rgb(8 11 20 / 35%);
+
+    &--dragged {
+        right: auto;
+        bottom: auto;
+    }
+
+    &--dragging {
+        user-select: none;
+    }
 
     &__head {
         display: flex;
@@ -86,6 +92,13 @@
         gap: 1rem;
         padding-bottom: 1.4rem;
         border-bottom: 1px solid var(--vh-border);
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+    }
+
+    &--dragging &__head {
+        cursor: grabbing;
     }
 
     &__dot {
@@ -230,6 +243,8 @@
     }
 
     @media (width >= 768px) {
+        right: 2.4rem;
+        bottom: 10rem;
         padding: 2.2rem;
 
         &__digit-value {
