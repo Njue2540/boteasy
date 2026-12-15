@@ -129,10 +129,13 @@ export default class JournalStore {
     }
 
     playAudio = (sound: string) => {
-        if (sound !== config().lists.NOTIFICATION_SOUND[0][1]) {
-            const audio = document.getElementById(sound) as HTMLAudioElement;
-            audio.play();
-        }
+        // Not every notification carries a sound (e.g. Virtual Hook journal lines),
+        // and the audio element may not be mounted, so this must stay null-safe.
+        if (!sound || sound === config().lists.NOTIFICATION_SOUND[0][1]) return;
+        const audio = document.getElementById(sound) as HTMLAudioElement | null;
+        audio?.play().catch(() => {
+            // suppressing autoplay/abort errors
+        });
     };
 
     toggleFilterDialog() {
