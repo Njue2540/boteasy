@@ -202,6 +202,44 @@
             }
         }
     }
+
+    &__close {
+        position: absolute;
+        inset-inline-end: 0.6rem;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.4rem;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    // Slide-over blocks menu used on mobile, where the desktop panel is hidden.
+    &--mobile {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 86vw;
+        max-width: 34rem;
+        height: 100%;
+        z-index: 1002;
+        box-shadow: 0 0 2rem var(--shadow-box);
+
+        &-closed {
+            display: none;
+        }
+
+        #{$toolbox}__content {
+            height: 100%;
+        }
+
+        // The close button replaces the collapse chevron in the mobile drawer.
+        #{$toolbox}__title__chevron {
+            display: none;
+        }
+    }
 }
 
 .loader {

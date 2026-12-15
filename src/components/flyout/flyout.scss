@@ -270,3 +270,35 @@
         margin: 0;
     }
 }
+
+.flyout__close {
+    position: absolute;
+    top: 0.6rem;
+    inset-inline-end: 0.6rem;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: var(--general-section-1);
+    cursor: pointer;
+}
+
+// Mobile: the blocks flyout fills the workspace instead of sitting beside the toolbox.
+@media (max-width: 1279px) {
+    .flyout {
+        inset-inline-start: 0;
+        top: 0;
+        margin-inline-start: 0;
+        margin-top: 0;
+        min-width: 0;
+        max-width: 100vw;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        box-sizing: border-box;
+        padding-top: 3.2rem;
+    }
+}

@@ -11,6 +11,7 @@ import { config } from '@/external/bot-skeleton/constants/config';
 import { RESET_STRATEGIES, RESET_STRATEGIES_BLOCK_IDS, STRATEGIES } from '@/pages/bot-builder/quick-strategy/config';
 import { localize } from '@deriv-com/translations';
 import { isCustomJournalMessage } from '../utils/journal-notifications';
+import { showSweetAlertNotification } from '../utils/sweet-alert-notification';
 import { getStoredItemsByKey, getStoredItemsByUser, setStoredItemsByKey } from '../utils/session-storage';
 import { getSetting, storeSetting } from '../utils/settings';
 import { TAccountList } from './client-store';
@@ -242,6 +243,7 @@ export default class JournalStore {
         }
         this.pushMessage(message, message_type || MessageTypes.NOTIFY, className);
         this.playAudio(sound);
+        showSweetAlertNotification(message, className);
     }
 
     pushMessage(

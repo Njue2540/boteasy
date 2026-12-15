@@ -7,7 +7,6 @@ import { localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 import Announcements from './announcements';
 import Cards from './cards';
-import HookSummaryCard from './hook-summary-card';
 import './dashboard-redesign.scss';
 
 type TMobileIconGuide = {
@@ -15,10 +14,9 @@ type TMobileIconGuide = {
 };
 
 const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
-    const { load_modal, dashboard, client, quick_strategy } = useStore();
+    const { load_modal, dashboard, client } = useStore();
     const { dashboard_strategies } = load_modal;
     const { active_tour, setActiveTab } = dashboard;
-    const { setFormVisibility } = quick_strategy;
     const has_dashboard_strategies = !!dashboard_strategies?.length;
     const { isDesktop, isTablet } = useDevice();
 
@@ -30,7 +28,7 @@ const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
                     <h1 className='dash__title'>{localize('Build, simulate and monitor your bot')}</h1>
                     <p className='dash__text'>
                         {localize(
-                            'Start from a strategy template, open the block builder, or drive a virtual simulation and watch the outcomes come in.'
+                            'Start from a strategy template or open the block builder and drag blocks from the blocks menu to build your bot.'
                         )}
                     </p>
                 </div>
@@ -42,13 +40,15 @@ const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
                     >
                         {localize('Open bot builder')}
                     </button>
-                    <button type='button' className='dash__button' onClick={() => setFormVisibility(true)}>
-                        {localize('Quick strategy')}
+                    <button
+                        type='button'
+                        className='dash__button'
+                        onClick={() => setActiveTab(DBOT_TABS.BOT_BUILDER)}
+                    >
+                        {localize('Blocks menu')}
                     </button>
                 </div>
             </header>
-
-            <HookSummaryCard onOpen={() => setActiveTab(DBOT_TABS.VIRTUAL_HOOK)} />
 
             {client.is_logged_in && (
                 <Announcements is_mobile={!isDesktop} is_tablet={isTablet} handleTabChange={handleTabChange} />
