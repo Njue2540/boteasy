@@ -1,5 +1,6 @@
+import { observer as globalObserver } from '../external/bot-skeleton/utils/observer';
 import { virtualHook } from './index';
-import type { TVirtualHookConfig } from './trading-hook';
+import type { TVirtualHookConfig, TVirtualHookSnapshot } from './trading-hook';
 
 const toBoolean = (value: unknown) => value === true || value === 'true';
 
@@ -22,6 +23,32 @@ const toConfig = (value: unknown): Partial<TVirtualHookConfig> => {
     };
 };
 
+/** One journal line per meaningful hook state change, not one per tick. */
+const journalMessage = (snapshot: TVirtualHookSnapshot) => {
+    const { config, mode, virtual_trades, virtual_wins, virtual_losses } = snapshot;
+    const state = config.enabled ? `${mode === 'virtual' ? 'Virtual' : 'Real'} mode` : 'Disabled';
+    return `Virtual Hook → ${state} · ${config.kind} · ${virtual_trades} virtual (${virtual_wins}W/${virtual_losses}L)`;
+};
+
+let last_journal_state = '';
+
+const journalHookState = (snapshot: TVirtualHookSnapshot) => {
+    const state = JSON.stringify({
+        enabled: snapshot.config.enabled,
+        kind: snapshot.config.kind,
+        mode: snapshot.mode,
+        virtual_trades: snapshot.virtual_trades,
+    });
+
+    if (state === last_journal_state) return;
+    last_journal_state = state;
+
+    globalObserver.emit('ui.log.notify', {
+        message: journalMessage(snapshot),
+        className: snapshot.mode === 'virtual' ? 'journal__text--warn' : 'journal__text',
+    });
+};
+
 /**
  * The synchronous API handed to generated Blockly code inside the
  * js-interpreter. Only primitives are exchanged so no pseudo-object
@@ -29,12 +56,14 @@ const toConfig = (value: unknown): Partial<TVirtualHookConfig> => {
  */
 export const createVirtualHookInterface = () => ({
     configure: (config: unknown): string => {
-        virtualHook.configure(toConfig(config));
-        return virtualHook.getMode();
+        const snapshot = virtualHook.configure(toConfig(config));
+        journalHookState(snapshot);
+        return snapshot.mode;
     },
     state: (): string => virtualHook.getMode(),
     reset: (): string => {
-        virtualHook.reset();
-        return virtualHook.getMode();
+        const snapshot = virtualHook.reset();
+        journalHookState(snapshot);
+        return snapshot.mode;
     },
 });

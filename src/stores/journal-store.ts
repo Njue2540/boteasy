@@ -249,6 +249,9 @@ export default class JournalStore {
     }
 
     onSweetAlert(data: TMessage) {
+        // The SweetAlert block must leave the same trail in the journal as the
+        // regular Notify block, then show the popup.
+        this.pushMessage(data.message, data.message_type || MessageTypes.NOTIFY, data.className);
         showSweetAlertNotification(data.message, data.className);
     }
 

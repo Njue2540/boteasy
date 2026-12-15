@@ -12,6 +12,7 @@ import Tabs from '@/components/shared_ui/tabs/tabs';
 import TradeTypeConfirmationModal from '@/components/trade-type-confirmation-modal';
 import TradingViewModal from '@/components/trading-view-chart/trading-view-modal';
 import { DBOT_TABS, TAB_IDS } from '@/constants/bot-contents';
+import FreeBots from '../free-bots';
 import { api_base, updateWorkspaceName } from '@/external/bot-skeleton';
 import { CONNECTION_STATUS } from '@/external/bot-skeleton/services/api/observables/connection-status-stream';
 import { isDbotRTL } from '@/external/bot-skeleton/utils/workspace';
@@ -71,7 +72,7 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'bot_builder'];
+    const hash = ['dashboard', 'bot_builder', 'free_bots'];
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
@@ -371,6 +372,19 @@ const AppWrapper = observer(() => {
                                 }
                                 id='id-bot-builder'
                             />
+                            <div
+                                label={
+                                    <>
+                                        <span className='main__tab-emoji' aria-hidden='true'>
+                                            🤖
+                                        </span>
+                                        <Localize i18n_default_text='Free bots' />
+                                    </>
+                                }
+                                id='id-free-bots'
+                            >
+                                <FreeBots handleTabChange={handleTabChange} />
+                            </div>
                         </Tabs>
                     </div>
                 </div>

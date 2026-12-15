@@ -1,6 +1,7 @@
 import { isMultiplierContract } from '@/components/shared';
 import cloneThorough from '@/utils/clone';
 import { createVirtualHookInterface } from '../../../../../virtual-hook/interpreter-interface';
+import { createDigitsInterface } from '../../../../../digits/interpreter-interface';
 import JSInterpreter from '@deriv/js-interpreter';
 import { unrecoverable_errors } from '../../../constants/messages';
 import { observer as globalObserver } from '../../../utils/observer';
@@ -152,6 +153,20 @@ const Interpreter = () => {
             )
         );
         js_interpreter.setProperty(scope, 'VirtualHook', pseudo_virtual_hook);
+
+        // Digits: expose the synchronous digit-strategy engine so generated
+        // Blocks can analyse the tick stream and share the entry state.
+        const pseudo_digits = js_interpreter.nativeToPseudo({});
+        Object.entries(createDigitsInterface()).forEach(([name, fn]) =>
+            js_interpreter.setProperty(
+                pseudo_digits,
+                name,
+                js_interpreter.createNativeFunction((...args) =>
+                    fn(...args.map(arg => js_interpreter.pseudoToNative(arg)))
+                )
+            )
+        );
+        js_interpreter.setProperty(scope, 'Digits', pseudo_digits);
 
         js_interpreter.setProperty(
             scope,

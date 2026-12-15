@@ -189,6 +189,11 @@ export const ToolboxItems = () =>
                     </Value>
                 </Block>
             </Category>
+            <Category id='digits' name={localize('Digits')}>
+                <Block type='digits_last_digits' />
+                <Block type='digits_condition' />
+                <Block type='digits_entry' />
+            </Category>
             <Category id='analysis' name={localize('Analysis')}>
                 <Category id='indicators' name={localize('Indicators')}>
                     <Block type='sma_statement'>

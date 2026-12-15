@@ -42,6 +42,13 @@ const lightMode = () => {
         colourSecondary: '#eef2ff',
         colourTertiary: '#4f46e5',
     };
+
+    // Digits blocks: warm amber, matching the Digits panel accent.
+    workspace.Colours.Digits = {
+        colour: '#ffe7c2',
+        colourSecondary: '#fff3e0',
+        colourTertiary: '#b45309',
+    };
 };
 
 export const setColors = () => lightMode();
