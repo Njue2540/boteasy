@@ -84,15 +84,60 @@
     &__controls {
         display: flex;
         gap: 0.8rem;
-        padding: 1rem 1.2rem 0.6rem;
+        padding: 0.8rem 1.2rem;
         background: var(--vh-surface, var(--general-main-1));
+        border-top: 1px solid var(--vh-border, var(--general-section-1));
 
         &-button {
             flex: 1;
             height: 3.6rem !important;
+            border: none !important;
             border-radius: 1rem;
             font-size: 1.3rem;
-            font-weight: 600;
+            font-weight: 700;
+
+            &--pause {
+                background: #f59e0b !important;
+                color: #1f2937 !important;
+
+                &:hover:not(:disabled) {
+                    background: #d97706 !important;
+                }
+            }
+
+            &--resume {
+                background: #047857 !important;
+                color: #fff !important;
+
+                &:hover:not(:disabled) {
+                    background: #065f46 !important;
+                }
+            }
+
+            &:disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+            }
+        }
+    }
+
+    /* Bottom stack: Pause/Resume sits directly above the statistics card. */
+
+    &__bottom {
+        @include mobile-or-tablet-screen {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            background: var(--vh-surface, var(--general-main-1));
+        }
+
+        &--mobile .run-panel__stat {
+            position: relative;
+            bottom: auto;
         }
     }
 
@@ -230,23 +275,28 @@
 
     &-tab {
         &__content {
-            height: calc(100vh - 42rem);
+            /* Leaves room for the tab list and the Pause/Resume + statistics stack. */
+            height: calc(100vh - 54.2rem);
             overflow: hidden;
 
             &--no-stat {
                 height: var(--drawer-content-height-no-stat);
+
+                @include mobile-or-tablet-screen {
+                    height: calc(100vh - 245px);
+                }
             }
 
             &--mobile {
                 display: flex;
-                height: var(--drawer-content-height-mobile);
+                height: calc(100% - 335px);
                 position: fixed;
-                bottom: 15.7rem;
+                bottom: 24.2rem;
                 width: 100vw;
                 padding: 0.4rem 0;
 
                 @supports (-webkit-touch-callout: none) {
-                    bottom: calc(15.7rem + env(safe-area-inset-bottom, 0));
+                    bottom: calc(24.2rem + env(safe-area-inset-bottom, 0));
                 }
             }
 

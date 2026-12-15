@@ -146,9 +146,10 @@ const DrawerContent = ({ active_index, is_drawer_open, active_tour, setActiveTab
         };
     }, [is_drawer_open, isDesktop]);
 
+    const show_statistics = (is_drawer_open && active_index !== 2) || active_tour;
+
     return (
         <>
-            <RunPanelControls />
             <Tabs active_index={active_index} onTabItemClick={setActiveTabIndex} top>
                 <div id='db-run-panel-tab__summary' label={<Localize i18n_default_text='Summary' />}>
                     <Summary is_drawer_open={is_drawer_open} />
@@ -160,7 +161,10 @@ const DrawerContent = ({ active_index, is_drawer_open, active_tour, setActiveTab
                     <Journal />
                 </div>
             </Tabs>
-            {((is_drawer_open && active_index !== 2) || active_tour) && <StatisticsSummary {...props} />}
+            <div className={classNames('run-panel__bottom', { 'run-panel__bottom--mobile': !isDesktop })}>
+                <RunPanelControls />
+                {show_statistics && <StatisticsSummary {...props} />}
+            </div>
         </>
     );
 };
