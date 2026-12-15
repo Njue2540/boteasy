@@ -3,6 +3,8 @@ import { config } from '../constants/config';
 import { api_base } from '../services/api/api-base';
 import ApiHelpers from '../services/api/api-helpers';
 import Interpreter from '../services/tradeEngine/utils/interpreter';
+import { resetDigitsMoney } from '../../../digits/money-management';
+import { virtualHookTrading } from '../../../virtual-hook';
 import { compareXml, observer as globalObserver } from '../utils';
 import { getSavedWorkspaces, saveWorkspaceToRecent } from '../utils/local-storage';
 import { isDbotRTL } from '../utils/workspace';
@@ -274,6 +276,12 @@ class DBot {
 
         try {
             api_base.is_stopping = false;
+            // Every run starts from a clean Digits / Virtual Hook state so a
+            // take-profit stop, the running profit total and the hook counters
+            // never leak in from the previous run. The strategy's own "run once
+            // at start" blocks re-arm them before the first purchase.
+            resetDigitsMoney();
+            virtualHookTrading.reset();
             const code = this.generateCode();
             if (!this.interpreter.bot.tradeEngine.checkTicksPromiseExists()) this.interpreter = Interpreter();
 

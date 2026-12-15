@@ -51,6 +51,21 @@ describe('Digits money management', () => {
         expect(getDigitsTotalProfit()).toBe(-1.5);
     });
 
+    it('keeps the martingale stake through the virtual recovery and resets it on the recovery win', () => {
+        setDigitsMoneySettings({ stake: 0.5, reset_stake: 0.5, martingale: 2, take_profit: 5 });
+
+        applyDigitsResult(-0.5);
+        expect(getDigitsStake()).toBe(1);
+
+        applyDigitsResult(-0.5, true);
+        applyDigitsResult(0.94, true);
+        expect(getDigitsStake()).toBe(1);
+
+        applyDigitsResult(1.88);
+        expect(getDigitsStake()).toBe(0.5);
+        expect(getDigitsTotalProfit()).toBe(1.38);
+    });
+
     it('never moves the stake for a virtual hook trade', () => {
         setDigitsMoneySettings({ stake: 0.5, martingale: 2 });
 

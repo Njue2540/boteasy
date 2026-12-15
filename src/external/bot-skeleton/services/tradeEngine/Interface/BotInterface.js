@@ -17,6 +17,9 @@ const getBotInterface = tradeEngine => {
         getSellPrice: () => getSellPrice(tradeEngine),
         isResult: result => getDetail(10) === result,
         isTradeAgain: result => globalObserver.emit('bot.trade_again', result),
+        // True only for a contract the Virtual Hook mirrored instead of buying,
+        // so a settled result is classified by the contract itself.
+        isVirtual: () => Boolean(tradeEngine.data.contract?.is_virtual),
         readDetails: i => getDetail(i - 1),
     };
 };
