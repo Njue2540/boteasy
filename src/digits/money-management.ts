@@ -102,7 +102,9 @@ export const applyDigitsResult = (profit: unknown, is_virtual?: unknown): string
 
     if (is_virtual === true || is_virtual === 'true') {
         applyPrediction(result > 0);
-        return `Digits virtual ${result > 0 ? 'win' : 'loss'} ${signed(result)} · stake held at ${state.current_stake.toFixed(2)} · prediction → ${state.current_prediction}`;
+        // The mirrored result is not a real win/loss, so it is journalled as a
+        // neutral hook pass: no result verdict, no money figure.
+        return `Digits virtual pass · stake held at ${state.current_stake.toFixed(2)} · prediction → ${state.current_prediction}`;
     }
 
     if (result > 0) {

@@ -111,6 +111,9 @@ export default class TransactionsStore {
     }
 
     pushTransaction(data: TContractInfo) {
+        // Virtual Hook mirrors are stake-free: only real trades belong in the panel.
+        if ((data as TContractInfo & { is_virtual?: number })?.is_virtual) return;
+
         const is_completed = isEnded(data as ProposalOpenContract);
         const { run_id } = this.root_store.run_panel;
         const current_account = this.core?.client?.loginid as string;

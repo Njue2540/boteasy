@@ -156,6 +156,10 @@ export default class SummaryCardStore {
     }
 
     onBotContractEvent(contract: TContractInfo) {
+        // Mirrored Virtual Hook trades never move real money, so the card keeps
+        // showing the last real contract instead of a virtual result.
+        if ((contract as TContractInfo & { is_virtual?: number })?.is_virtual) return;
+
         const { profit } = contract;
         const indicative = getIndicativePrice(contract as ProposalOpenContract);
         this.profit = profit;
