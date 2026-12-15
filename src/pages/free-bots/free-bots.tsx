@@ -6,7 +6,7 @@ import { load, save_types } from '@/external/bot-skeleton';
 import { useStore } from '@/hooks/useStore';
 import type { TDigitsBarrier } from '@/digits/digits-engine';
 import { localize } from '@deriv-com/translations';
-import { buildDigitsBotXml, buildDigitsRecoveryBotXml } from './digits-bot-template';
+import { buildDigitsRecoveryBotXml } from './digits-bot-template';
 import './free-bots.scss';
 
 type TFreeBotSetting = {
@@ -22,10 +22,9 @@ type TFreeBot = {
     description: string;
     entry: string;
     settings: TFreeBotSetting[];
-    /** Recovery bots carry the stake / prediction schedule and the virtual hook. */
-    recovery?: boolean;
 };
 
+/** Every free bot carries the stake / prediction recovery schedule and the virtual hook. */
 const FREE_BOTS: TFreeBot[] = [
     {
         id: 'over1',
@@ -33,12 +32,15 @@ const FREE_BOTS: TFreeBot[] = [
         group: 'Over',
         name: localize('Digits Over 1'),
         description: localize(
-            'Enters Over 1 while digits 0 and 1 stay below 10.3% frequency and the higher of the two becomes the entry.'
+            'Enters Over 1 while digits 0 and 1 stay below 10.3% frequency, then recovers at 0.5 stake with Over 3 after a loss.'
         ),
         entry: localize('Losing side: 0, 1'),
         settings: [
-            { label: localize('Stake'), value: '1.00' },
-            { label: localize('Prediction'), value: '1' },
+            { label: localize('Stake'), value: '0.50' },
+            { label: localize('Reset stake'), value: '0.50' },
+            { label: localize('Prediction'), value: '1 → 3' },
+            { label: localize('Take profit'), value: '0.50' },
+            { label: localize('Martingale'), value: '×2' },
         ],
     },
     {
@@ -47,12 +49,15 @@ const FREE_BOTS: TFreeBot[] = [
         group: 'Over',
         name: localize('Digits Over 2'),
         description: localize(
-            'Enters Over 2 while digits 0, 1 and 2 stay below 10.3% frequency and the highest of them becomes the entry.'
+            'Enters Over 2 while digits 0, 1 and 2 stay below 10.3% frequency, then recovers at 0.5 stake with Over 3 after a loss.'
         ),
         entry: localize('Losing side: 0, 1, 2'),
         settings: [
-            { label: localize('Stake'), value: '1.00' },
-            { label: localize('Prediction'), value: '2' },
+            { label: localize('Stake'), value: '0.50' },
+            { label: localize('Reset stake'), value: '0.50' },
+            { label: localize('Prediction'), value: '2 → 3' },
+            { label: localize('Take profit'), value: '0.50' },
+            { label: localize('Martingale'), value: '×2' },
         ],
     },
     {
@@ -61,12 +66,15 @@ const FREE_BOTS: TFreeBot[] = [
         group: 'Under',
         name: localize('Digits Under 7'),
         description: localize(
-            'Enters Under 7 while digits 7, 8 and 9 stay below 10.3% frequency and the highest of them becomes the entry.'
+            'Enters Under 7 while digits 7, 8 and 9 stay below 10.3% frequency, then recovers at 0.5 stake with Under 6 after a loss.'
         ),
         entry: localize('Losing side: 7, 8, 9'),
         settings: [
-            { label: localize('Stake'), value: '1.00' },
-            { label: localize('Prediction'), value: '7' },
+            { label: localize('Stake'), value: '0.50' },
+            { label: localize('Reset stake'), value: '0.50' },
+            { label: localize('Prediction'), value: '7 → 6' },
+            { label: localize('Take profit'), value: '0.50' },
+            { label: localize('Martingale'), value: '×2' },
         ],
     },
     {
@@ -75,41 +83,9 @@ const FREE_BOTS: TFreeBot[] = [
         group: 'Under',
         name: localize('Digits Under 8'),
         description: localize(
-            'Enters Under 8 while digits 8 and 9 stay below 10.3% frequency and the higher of the two becomes the entry.'
+            'Enters Under 8 while digits 8 and 9 stay below 10.3% frequency, then recovers at 0.5 stake with Under 6 after a loss.'
         ),
         entry: localize('Losing side: 8, 9'),
-        settings: [
-            { label: localize('Stake'), value: '1.00' },
-            { label: localize('Prediction'), value: '8' },
-        ],
-    },
-    {
-        id: 'under7_recovery',
-        barrier: 'under7',
-        group: 'Recovery',
-        name: localize('Digits Under 7 Recovery'),
-        description: localize(
-            'Under 7 at 0.5 stake, Under 6 after a loss, martingale ×2, take profit 0.5. Starts virtual and only buys after a virtual win.'
-        ),
-        entry: localize('Prediction 7 → 6'),
-        settings: [
-            { label: localize('Stake'), value: '0.50' },
-            { label: localize('Reset stake'), value: '0.50' },
-            { label: localize('Prediction'), value: '7 → 6' },
-            { label: localize('Take profit'), value: '0.50' },
-            { label: localize('Martingale'), value: '×2' },
-        ],
-        recovery: true,
-    },
-    {
-        id: 'under8_recovery',
-        barrier: 'under8',
-        group: 'Recovery',
-        name: localize('Digits Under 8 Recovery'),
-        description: localize(
-            'Under 8 at 0.5 stake, Under 6 after a loss, martingale ×2, take profit 0.5. Starts virtual and only buys after a virtual win.'
-        ),
-        entry: localize('Prediction 8 → 6'),
         settings: [
             { label: localize('Stake'), value: '0.50' },
             { label: localize('Reset stake'), value: '0.50' },
@@ -117,7 +93,6 @@ const FREE_BOTS: TFreeBot[] = [
             { label: localize('Take profit'), value: '0.50' },
             { label: localize('Martingale'), value: '×2' },
         ],
-        recovery: true,
     },
 ];
 
@@ -141,7 +116,7 @@ const FreeBots = observer(({ handleTabChange }: TFreeBotsProps) => {
         setLoadingId(bot.id);
         try {
             await load({
-                block_string: bot.recovery ? buildDigitsRecoveryBotXml(bot.barrier) : buildDigitsBotXml(bot.barrier),
+                block_string: buildDigitsRecoveryBotXml(bot.barrier),
                 file_name: bot.name,
                 workspace,
                 from: save_types.UNSAVED,
@@ -163,7 +138,7 @@ const FreeBots = observer(({ handleTabChange }: TFreeBotsProps) => {
                 <h1 className='free-bots__title'>{localize('Ready-made Digits strategies')}</h1>
                 <p className='free-bots__text'>
                     {localize(
-                        'Load a bot and it opens in the Bot Builder with the Digits conditions already wired into "Run on every tick".'
+                        'Load a bot and it opens in the Bot Builder with the Digits conditions already wired into "Run on every tick" and the recovery money management in place.'
                     )}
                 </p>
             </header>
