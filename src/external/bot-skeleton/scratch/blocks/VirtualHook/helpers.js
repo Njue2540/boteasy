@@ -1,17 +1,13 @@
 /**
- * Shared helpers for the Virtual Hook block family.
+ * Shared helpers for the Virtual Hook block family (Analysis Logic 🤖).
  */
 
 export const VIRTUAL_HOOK_BLOCK_TYPES = [
-    'virtual_hook_initialize',
-    'virtual_hook_start',
-    'virtual_hook_pause',
-    'virtual_hook_resume',
-    'virtual_hook_stop',
-    'virtual_hook_reset',
-    'virtual_hook_read_state',
-    'virtual_hook_record_outcome',
-    'virtual_hook_statistics',
+    'virtual_hook',
+    'virtual_hook_condition',
+    'virtual_hook_outcome',
+    'virtual_hook_fixed_count',
+    'virtual_hook_hybrid',
 ];
 
 export const virtualHookColour = () => window.Blockly.Colours.VirtualHook ?? window.Blockly.Colours.Special2;
@@ -28,6 +24,16 @@ export const defineVirtualHookBlock = (type, definition) => {
 export const defineVirtualHookGenerator = (type, generator) => {
     window.Blockly.JavaScript.javascriptGenerator.forBlock[type] = generator;
 };
+
+/** Common statement-block presentation shared by every hook block. */
+export const virtualHookDefinition = () => ({
+    colour: virtualHookColour().colour,
+    colourSecondary: virtualHookColour().colourSecondary,
+    colourTertiary: virtualHookColour().colourTertiary,
+    previousStatement: null,
+    nextStatement: null,
+    category: window.Blockly.Categories.VirtualHook,
+});
 
 /**
  * Fails loudly (with the offending block types) when a hook block has no

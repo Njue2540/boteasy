@@ -24,7 +24,6 @@ const Toolbar = observer(() => {
                 <div className='toolbar__section'>
                     {!isDesktop && (
                         <ToolbarButton
-                            popover_message={localize('Open the blocks menu to build your bot.')}
                             button_id='db-toolbar__blocks-menu-button'
                             button_classname='toolbar__btn toolbar__btn--icon toolbar__btn--start'
                             buttonOnClick={toggleMobileToolbox}

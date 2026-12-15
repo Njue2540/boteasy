@@ -1,12 +1,8 @@
-import './initialize';
-import './start';
-import './pause';
-import './resume';
-import './stop';
-import './reset';
-import './read_state';
-import './record_outcome';
-import './statistics';
+import './virtual_hook';
+import './virtual_hook_condition';
+import './virtual_hook_outcome';
+import './virtual_hook_fixed_count';
+import './virtual_hook_hybrid';
 import { assertVirtualHookGenerators } from './helpers';
 
 // Blocks are registered at import time (before any workspace is loaded) and the

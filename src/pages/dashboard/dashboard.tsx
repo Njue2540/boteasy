@@ -26,11 +26,6 @@ const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
                 <div className='dash__intro'>
                     <span className='dash__eyebrow'>{localize('Workspace')}</span>
                     <h1 className='dash__title'>{localize('Build, simulate and monitor your bot')}</h1>
-                    <p className='dash__text'>
-                        {localize(
-                            'Start from a strategy template or open the block builder and drag blocks from the blocks menu to build your bot.'
-                        )}
-                    </p>
                 </div>
                 <div className='dash__actions'>
                     <button

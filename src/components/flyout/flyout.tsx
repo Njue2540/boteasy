@@ -245,14 +245,19 @@ const Flyout = observer(() => {
                 style={{ width: `${flyout_width}px` }}
             >
                 {!isDesktop && (
-                    <button
-                        type='button'
-                        className='flyout__close'
-                        aria-label={localize('Close blocks')}
-                        onClick={() => setVisibility(false)}
-                    >
-                        <LabelPairedXmarkXlBoldIcon height='16px' width='16px' fill='var(--text-general)' />
-                    </button>
+                    <div className='flyout__mobile-header'>
+                        <span className='flyout__mobile-title'>
+                            {selected_category?.getAttribute('name') ?? localize('Blocks')}
+                        </span>
+                        <button
+                            type='button'
+                            className='flyout__mobile-back'
+                            onClick={() => setVisibility(false)}
+                        >
+                            {localize('Back to blocks')}
+                            <LabelPairedXmarkXlBoldIcon height='12px' width='12px' fill='var(--text-general)' />
+                        </button>
+                    </div>
                 )}
                 {is_search_flyout && !is_help_content && (
                     <SearchResult search_term={search_term} total_result={total_result} />

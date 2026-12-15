@@ -116,8 +116,6 @@ const Toolbox = observer(() => {
                                                         has_sub_category
                                                             ? onToolboxItemExpand(index)
                                                             : onToolboxItemClick(category);
-                                                        // Reveal the flyout on mobile by closing the slide-over panel.
-                                                        if (!isDesktop) setMobileToolboxOpen(false);
                                                     }}
                                                 >
                                                     <div className='db-toolbox__category-text'>
@@ -159,7 +157,6 @@ const Toolbox = observer(() => {
                                                                     )}
                                                                     onClick={() => {
                                                                         onToolboxItemClick(subCategory);
-                                                                        if (!isDesktop) setMobileToolboxOpen(false);
                                                                     }}
                                                                 >
                                                                     <Text size='xxs'>

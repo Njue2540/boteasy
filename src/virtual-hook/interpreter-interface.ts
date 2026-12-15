@@ -1,21 +1,25 @@
 import { virtualHook } from './index';
-import type { TSimulationOutcome } from './types';
+import type { TVirtualHookConfig } from './trading-hook';
 
-const toNumber = (value: unknown, fallback: number) => {
-    const parsed = typeof value === 'number' ? value : Number(value);
-    return Number.isFinite(parsed) ? parsed : fallback;
-};
+const toBoolean = (value: unknown) => value === true || value === 'true';
 
-const formatStatistics = () => {
-    const statistics = virtualHook.getStatistics();
-    return [
-        `Virtual Hook [${statistics.state}]`,
-        `events=${statistics.total_events}`,
-        `success=${statistics.successful}`,
-        `failed=${statistics.unsuccessful}`,
-        `runs=${statistics.runs}`,
-        `errors=${statistics.errors}`,
-    ].join(' ');
+const toConfig = (value: unknown): Partial<TVirtualHookConfig> => {
+    const options = (value ?? {}) as Record<string, unknown>;
+    return {
+        kind: options.kind as TVirtualHookConfig['kind'],
+        enabled: toBoolean(options.enabled),
+        start_mode: options.start_mode as TVirtualHookConfig['start_mode'],
+        enter_after_actual_losses: options.enter_after_actual_losses as number,
+        return_after_consecutive_wins: options.return_after_consecutive_wins as number,
+        return_rule: options.return_rule as TVirtualHookConfig['return_rule'],
+        target: options.target as number,
+        window: options.window as number,
+        pattern: options.pattern as string,
+        virtual_trades_before_real: options.virtual_trades_before_real as number,
+        virtual_trade_count: options.virtual_trade_count as number,
+        combine: options.combine as TVirtualHookConfig['combine'],
+        condition: toBoolean(options.condition),
+    };
 };
 
 /**
@@ -24,27 +28,13 @@ const formatStatistics = () => {
  * conversion is needed at the boundary.
  */
 export const createVirtualHookInterface = () => ({
-    initialize: (config: unknown): string => {
-        const options = (config ?? {}) as Record<string, unknown>;
-        virtualHook.initialize({
-            interval_ms: toNumber(options.interval_ms, 1000),
-            success_rate: toNumber(options.success_rate, 70),
-            max_events: toNumber(options.max_events, 0),
-        });
-        return virtualHook.readState();
+    configure: (config: unknown): string => {
+        virtualHook.configure(toConfig(config));
+        return virtualHook.getMode();
     },
-    start: (): string => virtualHook.start().state,
-    pause: (): string => virtualHook.pause().state,
-    resume: (): string => virtualHook.resume().state,
-    stop: (): string => virtualHook.stop().state,
-    reset: (): string => virtualHook.reset().state,
-    readState: (): string => virtualHook.readState(),
-    recordOutcome: (outcome: unknown, label: unknown): string => {
-        const normalized: TSimulationOutcome = outcome === 'failure' ? 'failure' : 'success';
-        return virtualHook.recordOutcome(
-            normalized,
-            label === undefined || label === null ? undefined : String(label)
-        ).id;
+    state: (): string => virtualHook.getMode(),
+    reset: (): string => {
+        virtualHook.reset();
+        return virtualHook.getMode();
     },
-    statisticsText: (): string => formatStatistics(),
 });

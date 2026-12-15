@@ -170,24 +170,26 @@ export const ToolboxItems = () =>
                 <Block type='after_purchase' />
                 <Block type='trade_again' />
             </Category>
+            <Category id='analysis_logic' name={localize('Analysis Logic 🤖')}>
+                <Block type='virtual_hook' />
+                <Block type='virtual_hook_condition'>
+                    <Value name='CONDITION'>
+                        <Shadow type='logic_boolean'>
+                            <Field name='BOOL'>FALSE</Field>
+                        </Shadow>
+                    </Value>
+                </Block>
+                <Block type='virtual_hook_outcome' />
+                <Block type='virtual_hook_fixed_count' />
+                <Block type='virtual_hook_hybrid'>
+                    <Value name='CONDITION'>
+                        <Shadow type='logic_boolean'>
+                            <Field name='BOOL'>FALSE</Field>
+                        </Shadow>
+                    </Value>
+                </Block>
+            </Category>
             <Category id='analysis' name={localize('Analysis')}>
-                <Category id='virtual_hook' name={localize('Virtual Hook')}>
-                    <Block type='virtual_hook_initialize' />
-                    <Block type='virtual_hook_start' />
-                    <Block type='virtual_hook_pause' />
-                    <Block type='virtual_hook_resume' />
-                    <Block type='virtual_hook_stop' />
-                    <Block type='virtual_hook_reset' />
-                    <Block type='virtual_hook_read_state' />
-                    <Block type='virtual_hook_record_outcome'>
-                        <Value name='LABEL'>
-                            <Shadow type='text'>
-                                <Field name='TEXT'>manual check</Field>
-                            </Shadow>
-                        </Value>
-                    </Block>
-                    <Block type='virtual_hook_statistics' />
-                </Category>
                 <Category id='indicators' name={localize('Indicators')}>
                     <Block type='sma_statement'>
                         <Statement name='STATEMENT'>
