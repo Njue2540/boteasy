@@ -1,5 +1,6 @@
 import { isMultiplierContract } from '@/components/shared';
 import cloneThorough from '@/utils/clone';
+import { createVirtualHookInterface } from '../../../../../virtual-hook/interpreter-interface';
 import JSInterpreter from '@deriv/js-interpreter';
 import { unrecoverable_errors } from '../../../constants/messages';
 import { observer as globalObserver } from '../../../utils/observer';
@@ -137,6 +138,21 @@ const Interpreter = () => {
             createAsync(js_interpreter, bot_interface.sellAtMarket)
         );
         js_interpreter.setProperty(scope, 'Bot', pseudo_bot_interface);
+
+        // Virtual Hook: expose the synchronous hook API to generated Blockly code so
+        // hook blocks drive the same authoritative state the dashboard shows.
+        const pseudo_virtual_hook = js_interpreter.nativeToPseudo({});
+        Object.entries(createVirtualHookInterface()).forEach(([name, fn]) =>
+            js_interpreter.setProperty(
+                pseudo_virtual_hook,
+                name,
+                js_interpreter.createNativeFunction((...args) =>
+                    fn(...args.map(arg => js_interpreter.pseudoToNative(arg)))
+                )
+            )
+        );
+        js_interpreter.setProperty(scope, 'VirtualHook', pseudo_virtual_hook);
+
         js_interpreter.setProperty(
             scope,
             'watch',

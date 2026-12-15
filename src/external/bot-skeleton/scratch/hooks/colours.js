@@ -35,6 +35,13 @@ const lightMode = () => {
         colourSecondary: '#000000',
         colourTertiary: '#0e0e0e',
     };
+
+    // Virtual Hook blocks: calm indigo, distinct from the trading block families.
+    workspace.Colours.VirtualHook = {
+        colour: '#dbe4ff',
+        colourSecondary: '#eef2ff',
+        colourTertiary: '#4f46e5',
+    };
 };
 
 export const setColors = () => lightMode();
