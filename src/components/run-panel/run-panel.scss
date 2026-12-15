@@ -79,6 +79,169 @@
         }
     }
 
+    /* ---------- Demo balance ---------- */
+
+    &__summary-pane {
+        &.run-panel-tab__content,
+        &.run-panel-tab__content--mobile {
+            flex-direction: column;
+        }
+
+        > .dc-themed-scrollbars {
+            flex: 1;
+            min-height: 0;
+        }
+    }
+
+    &__balance {
+        flex: 0 0 auto;
+        margin: 0.8rem 1.2rem 0;
+        padding: 1rem 1.2rem;
+        border: 1px solid var(--vh-border, var(--general-section-1));
+        border-radius: 1.2rem;
+        background: var(--vh-surface-2, var(--general-section-2));
+
+        @include mobile-or-tablet-screen {
+            margin: 0.6rem 0.8rem 0;
+        }
+
+        &-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+        }
+
+        &-figures {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        &-label {
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--vh-muted, var(--text-less-prominent));
+        }
+
+        &-value {
+            margin-top: 0.2rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--vh-text, var(--text-prominent));
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        &-currencies {
+            display: inline-flex;
+            flex: 0 0 auto;
+            gap: 0.2rem;
+            margin: 0;
+            padding: 0.2rem;
+            min-width: 0;
+            border: 1px solid var(--vh-border, var(--general-section-1));
+            border-radius: 999px;
+            background: var(--vh-surface, var(--general-main-1));
+        }
+
+        &-currency {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 4.4rem;
+            height: 2.8rem;
+            padding: 0 0.9rem;
+            border-radius: 999px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--vh-muted, var(--text-less-prominent));
+            cursor: pointer;
+            transition:
+                background 0.15s ease,
+                color 0.15s ease;
+
+            input {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                margin: -1px;
+                padding: 0;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                white-space: nowrap;
+                border: 0;
+            }
+
+            &:hover {
+                color: var(--vh-text, var(--text-prominent));
+            }
+
+            &--active {
+                background: var(--vh-accent-soft, var(--transparent-info));
+                color: var(--vh-accent, var(--brand-primary));
+            }
+
+            &:focus-within {
+                outline: 2px solid var(--vh-accent, var(--brand-primary));
+                outline-offset: 1px;
+            }
+        }
+
+        &-rate {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-top: 0.6rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--vh-muted, var(--text-less-prominent));
+        }
+
+        &-refresh {
+            border: none;
+            background: transparent;
+            padding: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--vh-accent, var(--brand-primary));
+            cursor: pointer;
+
+            &:disabled {
+                opacity: 0.6;
+                cursor: default;
+            }
+        }
+
+        &-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-top: 0.8rem;
+        }
+
+        &-reset {
+            height: 3rem !important;
+            border-radius: 0.9rem !important;
+            font-weight: 600;
+        }
+
+        &-status {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--vh-success, var(--text-profit-success));
+
+            &--error {
+                color: var(--vh-danger, var(--text-loss-danger));
+            }
+        }
+    }
+
     /* ---------- Pause / Resume ---------- */
 
     &__controls {
