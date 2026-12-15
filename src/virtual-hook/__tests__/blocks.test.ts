@@ -1,3 +1,5 @@
+export {};
+
 // The block modules pull the shared blockly context-menu helpers, which reach the
 // bot stores; only the block/generator definitions matter here.
 jest.mock('@/external/bot-skeleton/scratch/utils', () => ({ modifyContextMenu: jest.fn() }));
