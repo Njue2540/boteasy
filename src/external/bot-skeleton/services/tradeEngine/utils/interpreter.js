@@ -41,6 +41,8 @@ const Interpreter = () => {
     let bot = Interface($scope);
     let interpreter = {};
     let onFinish;
+    let is_paused = false;
+    let resume_waiters = [];
 
     $scope.observer.register('REVERT', watchName =>
         revert(watchName === 'before' ? $scope.beforeState : $scope.duringState)
@@ -51,6 +53,8 @@ const Interpreter = () => {
         bot = Interface($scope);
         interpreter = {};
         onFinish = () => {};
+        is_paused = false;
+        resume_waiters = [];
     }
 
     function revert(state) {
@@ -60,9 +64,33 @@ const Interpreter = () => {
     }
 
     function loop() {
-        if ($scope.stopped || !interpreter.run()) {
+        if ($scope.stopped || !interpreter?.run) {
+            onFinish(interpreter?.pseudoToNative?.(interpreter.value));
+            return;
+        }
+
+        // A paused strategy is held here, at its next step boundary, until
+        // resume() releases it. An open contract still settles in the meantime.
+        if (is_paused) {
+            new Promise(resolve => resume_waiters.push(resolve)).then(loop);
+            return;
+        }
+
+        if (!interpreter.run()) {
             onFinish(interpreter.pseudoToNative(interpreter.value));
         }
+    }
+
+    function pause() {
+        is_paused = true;
+    }
+
+    function resume() {
+        if (!is_paused) return;
+        is_paused = false;
+        const waiters = resume_waiters;
+        resume_waiters = [];
+        waiters.forEach(waiter => waiter());
     }
 
     function createAsync(js_interpreter, func) {
@@ -235,6 +263,8 @@ const Interpreter = () => {
             try {
                 $scope.stopped = true;
                 $scope.is_error_triggered = false;
+                // Release a paused strategy so its loop can observe the stop.
+                resume();
                 globalObserver.emit('bot.stop');
                 const { ticksService } = $scope;
                 // Unsubscribe previous ticks_history subscription
@@ -308,7 +338,16 @@ const Interpreter = () => {
         });
     }
 
-    return { stop, run, terminateSession, bot, unsubscribeFromTicksService };
+    return {
+        stop,
+        run,
+        pause,
+        resume,
+        isPaused: () => is_paused,
+        terminateSession,
+        bot,
+        unsubscribeFromTicksService,
+    };
 };
 export default Interpreter;
 
