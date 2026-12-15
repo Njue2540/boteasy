@@ -160,11 +160,19 @@ const PopoverContent = ({ contract }: TPopoverContent) => (
 );
 
 const Transaction = ({ contract, active_transaction_id, onClickTransaction }: TTransaction) => {
+    // Mirrored Virtual Hook trades never move real money: they show a zero stake
+    // and a result badge instead of a profit amount.
+    const is_virtual = !!contract?.is_virtual;
+    const virtual_won = Number(contract?.profit) > 0;
+
     return (
         <Popover
             zIndex={popover_zindex.TRANSACTION.toString()}
             alignment={isDbotRTL() ? 'right' : 'left'}
-            className='transactions__item-wrapper'
+            className={classNames('transactions__item-wrapper', {
+                'transactions__item-wrapper--virtual-win': is_virtual && contract?.is_completed && virtual_won,
+                'transactions__item-wrapper--virtual-loss': is_virtual && contract?.is_completed && !virtual_won,
+            })}
             is_open={!!(contract && active_transaction_id === contract?.transaction_ids?.buy)}
             message={contract && <PopoverContent contract={contract} />}
         >
@@ -220,21 +228,40 @@ const Transaction = ({ contract, active_transaction_id, onClickTransaction }: TT
                 </div>
                 <div className='transactions__cell transactions__stake'>
                     {contract ? (
-                        <Money amount={contract.buy_price} currency={contract.currency} show_currency />
+                        <Money
+                            amount={is_virtual ? 0 : contract.buy_price}
+                            currency={contract.currency}
+                            show_currency
+                        />
                     ) : (
                         <TransactionFieldLoader />
                     )}
                 </div>
                 <div className='transactions__cell transactions__profit'>
                     {contract?.is_completed ? (
-                        <div
-                            className={classNames({
-                                'transactions__profit--win': contract?.profit && contract?.profit >= 0,
-                                'transactions__profit--loss': contract?.profit && contract?.profit < 0,
-                            })}
-                        >
-                            <Money amount={Math.abs(contract.profit || 0)} currency={contract.currency} show_currency />
-                        </div>
+                        is_virtual ? (
+                            <span
+                                className={classNames('transactions__virtual-badge', {
+                                    'transactions__virtual-badge--win': virtual_won,
+                                    'transactions__virtual-badge--loss': !virtual_won,
+                                })}
+                            >
+                                {virtual_won ? localize('Virtual Win') : localize('Virtual Loss')}
+                            </span>
+                        ) : (
+                            <div
+                                className={classNames({
+                                    'transactions__profit--win': contract?.profit && contract?.profit >= 0,
+                                    'transactions__profit--loss': contract?.profit && contract?.profit < 0,
+                                })}
+                            >
+                                <Money
+                                    amount={Math.abs(contract.profit || 0)}
+                                    currency={contract.currency}
+                                    show_currency
+                                />
+                            </div>
+                        )
                     ) : (
                         <TransactionFieldLoader />
                     )}

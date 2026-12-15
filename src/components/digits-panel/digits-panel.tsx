@@ -174,7 +174,10 @@ const DigitsPanel = observer(() => {
         if (!api?.send || !api?.onMessage) return;
 
         let cancelled = false;
+        // Only a stream this panel opened itself may ever be forgotten: the bot
+        // shares the same connection, and forgetting its tick stream stops it.
         let subscription_id: string | null = null;
+        let owns_stream = false;
         const digits: number[] = [];
         const pip_sizes = (api_base as unknown as { pip_sizes?: Record<string, number> })?.pip_sizes;
         const pip_size = Number(pip_sizes?.[symbol] ?? 2);
@@ -222,10 +225,8 @@ const DigitsPanel = observer(() => {
         };
 
         const subscription = api.onMessage?.().subscribe(message => {
-            const data = (message as { data?: { msg_type?: string; tick?: { symbol?: string; quote?: number; id?: string } } })
-                .data;
+            const data = (message as { data?: { msg_type?: string; tick?: { symbol?: string; quote?: number } } }).data;
             if (cancelled || data?.msg_type !== 'tick' || data.tick?.symbol !== symbol) return;
-            if (data.tick.id) subscription_id = data.tick.id;
             const quote = Number(data.tick.quote);
             pushDigit(lastDigitOf(quote, pip_size), quote);
         });
@@ -253,35 +254,66 @@ const DigitsPanel = observer(() => {
             interval = setInterval(poll, 3000);
         };
 
-        try {
-            history(true)
-                .then(response => {
-                    const payload = response as {
-                        history?: { prices?: number[] };
-                        subscription?: { id?: string };
-                    };
-                    if (cancelled) return;
-                    subscription_id = payload?.subscription?.id ?? subscription_id;
-                    const prices = payload?.history?.prices ?? [];
-                    if (prices.length) seed(prices);
-                    else startPolling();
-                })
-                .catch(startPolling);
-        } catch {
+        const forget = (id: string) => {
+            try {
+                const request = api.send?.({ forget: id }) as Promise<unknown> | undefined;
+                request?.catch?.(() => undefined);
+            } catch {
+                // Socket already closed.
+            }
+        };
+
+        // A second subscription to the same stream is rejected by the API, and a
+        // stream the bot still needs must never be forgotten: the panel only opens
+        // its own stream while no bot run is using the connection.
+        const subscribe = () => {
+            if (cancelled || owns_stream) return;
+
+            if (api_base?.is_running) {
+                // The running bot owns the tick stream; follow the ticks it publishes.
+                startPolling();
+                return;
+            }
+
+            try {
+                history(true)
+                    .then(response => {
+                        if (cancelled) return;
+                        const payload = response as {
+                            history?: { prices?: number[] };
+                            subscription?: { id?: string };
+                        };
+                        const prices = payload?.history?.prices ?? [];
+                        if (prices.length) seed(prices);
+                        subscription_id = payload?.subscription?.id ?? null;
+                        owns_stream = !!subscription_id;
+                        if (!prices.length || !owns_stream) startPolling();
+                    })
+                    .catch(startPolling);
+            } catch {
+                startPolling();
+            }
+        };
+
+        subscribe();
+
+        // A bot run started while the panel is open: hand the stream back so the
+        // bot's own tick subscription is not starved, then follow its ticks.
+        const release_to_bot = setInterval(() => {
+            if (!owns_stream || !subscription_id || !api_base?.is_running) return;
+            const id = subscription_id;
+            owns_stream = false;
+            subscription_id = null;
+            forget(id);
             startPolling();
-        }
+        }, 1000);
 
         return () => {
             cancelled = true;
+            clearInterval(release_to_bot);
             if (interval) clearInterval(interval);
             subscription?.unsubscribe?.();
-            if (subscription_id) {
-                try {
-                    api.send?.({ forget: subscription_id });
-                } catch {
-                    // Socket already closed.
-                }
-            }
+            if (owns_stream && subscription_id && !api_base?.is_running) forget(subscription_id);
         };
     }, [is_open, is_locked, symbol, api_tick]);
 

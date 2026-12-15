@@ -1,4 +1,5 @@
 @use 'sass:string';
+@use 'components/shared/styles/constants' as *;
 @use 'components/shared/styles/mixins' as *;
 
 .transactions {
@@ -172,6 +173,26 @@
             &:hover {
                 background-color: var(--state-hover);
             }
+
+            // Mirrored Virtual Hook trades: result accent plus tinted spots so a
+            // virtual row reads at a glance the way the Digits transactions do.
+            &--virtual-win {
+                box-shadow: inset 3px 0 0 var(--text-profit-success);
+
+                .transactions__entry-spot,
+                .transactions__exit-spot {
+                    color: var(--text-profit-success);
+                }
+            }
+
+            &--virtual-loss {
+                box-shadow: inset 3px 0 0 $color-red-8;
+
+                .transactions__entry-spot,
+                .transactions__exit-spot {
+                    color: var(--text-loss-danger);
+                }
+            }
         }
     }
 
@@ -266,6 +287,27 @@
             &:before {
                 content: '-';
             }
+        }
+    }
+
+    &__virtual-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.8rem;
+        border-radius: 0.6rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.6rem;
+        white-space: nowrap;
+
+        &--win {
+            background-color: var(--transparent-success);
+            color: var(--text-profit-success);
+        }
+
+        &--loss {
+            background-color: $color-red-8;
+            color: $color-white;
         }
     }
 

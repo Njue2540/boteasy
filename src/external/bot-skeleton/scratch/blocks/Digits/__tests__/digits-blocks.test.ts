@@ -6,11 +6,12 @@ const DIGITS_BLOCK_TYPES = ['digits_last_digits', 'digits_condition', 'digits_en
 
 type TFakeGenerator = {
     forBlock: Record<string, (...args: unknown[]) => unknown>;
+    valueToCode: (...args: unknown[]) => string;
     ORDER_ATOMIC: number;
 };
 
 const createFakeBlockly = () => {
-    const generator: TFakeGenerator = { forBlock: {}, ORDER_ATOMIC: 0 };
+    const generator: TFakeGenerator = { forBlock: {}, valueToCode: () => '', ORDER_ATOMIC: 0 };
 
     (window as unknown as Record<string, unknown>).Blockly = {
         Blocks: {},
@@ -80,6 +81,17 @@ describe('Digits blocks', () => {
 
         expect(code).toContain('var digits_stake = 0.5;');
         expect(code).toContain('Digits.stake(digits_stake);');
+    });
+
+    it('classifies a settled result from the contract and alerts only at take profit', () => {
+        const code = generator.forBlock.digits_after_trade(fakeBlock({})) as string;
+
+        expect(code).toContain('var _digits_profit = Bot.readDetails(4);');
+        expect(code).toContain('var _digits_is_virtual = Bot.isVirtual();');
+        expect(code).toContain('Digits.result(_digits_profit, _digits_is_virtual)');
+        expect(code).toContain('if (Digits.stopped())');
+        expect(code).toContain('Bot.sweetAlert');
+        expect(code).toContain('Bot.isTradeAgain(true)');
     });
 });
 

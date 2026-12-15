@@ -190,7 +190,7 @@ defineDigitsGenerator('digits_after_trade', block => {
     const profit = generator.valueToCode(block, 'PROFIT', generator.ORDER_ATOMIC) || 'Bot.readDetails(4)';
 
     return `var _digits_profit = ${profit};
-var _digits_is_virtual = VirtualHook.last_virtual();
+var _digits_is_virtual = Bot.isVirtual();
 var _digits_message = Digits.result(_digits_profit, _digits_is_virtual);
 Bot.notify({
     className: _digits_profit > 0 ? 'journal__text--success' : 'journal__text--warn',
