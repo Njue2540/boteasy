@@ -5,6 +5,7 @@ import { api_base } from '@/external/bot-skeleton';
 import { useApiBase } from '@/hooks/useApiBase';
 import { useStore } from '@/hooks/useStore';
 import { isDemoAccount } from '@/utils/account-helpers';
+import { resetDemoBalance } from '@/utils/demo-balance';
 import { localize } from '@deriv-com/translations';
 import './reset-demo-balance.scss';
 
@@ -28,18 +29,9 @@ const ResetDemoBalance = observer(() => {
         setIsResetting(true);
         setStatus(null);
         try {
-            // `api_base.api.send` is typed as fire-and-forget in the vendored API
-            // base, but DerivAPI's implementation returns the response promise.
-            const send_request = api_base.api.send as unknown as (
-                request: Record<string, unknown>
-            ) => Promise<{ error?: { message?: string } }>;
-
-            const response = await send_request({ topup_virtual: 1 });
-            if (response?.error) throw new Error(response.error.message || 'Reset failed');
-
-            // Ask for the fresh balance as well as relying on the balance stream.
-            await send_request({ balance: 1 }).catch(() => undefined);
-            setStatus({ message: localize('Demo balance reset'), is_error: false });
+            // Deriv restores the demo balance to its default 10,000 USD.
+            await resetDemoBalance();
+            setStatus({ message: localize('Demo balance reset to 10,000 USD'), is_error: false });
         } catch {
             setStatus({ message: localize('Could not reset the demo balance'), is_error: true });
         } finally {

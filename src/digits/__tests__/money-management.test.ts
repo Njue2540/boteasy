@@ -27,6 +27,14 @@ describe('Digits money management', () => {
         expect(getDigitsStake()).toBe(1.5);
     });
 
+    it('arms the first prediction from the before-loss prediction block', () => {
+        setDigitsMoneySettings({ prediction_before_loss: 7 });
+        expect(getDigitsPrediction()).toBe(7);
+
+        setDigitsMoneySettings({ prediction_before_loss: 8 });
+        expect(getDigitsPrediction()).toBe(8);
+    });
+
     it('resets the stake and the prediction after a win', () => {
         setDigitsMoneySettings({ stake: 0.5, reset_stake: 0.5, martingale: 2, prediction_after_loss: 6 });
         applyDigitsResult(-0.5);

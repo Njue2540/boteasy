@@ -10,6 +10,17 @@ jest.mock('@/external/bot-skeleton', () => ({
     },
 }));
 
+const mockRunPanel = {
+    is_running: false,
+    is_paused: false,
+    onPauseButtonClick: jest.fn(),
+    onResumeButtonClick: jest.fn(),
+};
+
+jest.mock('@/hooks/useStore', () => ({
+    useStore: () => ({ run_panel: mockRunPanel }),
+}));
+
 // eslint-disable-next-line import/first
 import { api_base } from '@/external/bot-skeleton';
 // eslint-disable-next-line import/first
@@ -125,6 +136,45 @@ describe('Digits panel tick stream', () => {
         } finally {
             jest.useRealTimers();
         }
+    });
+});
+
+describe('Digits menu snapshot', () => {
+    beforeEach(() => {
+        listeners.clear();
+        send.mockClear();
+        history_request = null;
+        (api_base as unknown as { api: unknown }).api = api;
+        (api_base as unknown as { is_running: boolean }).is_running = false;
+        mockRunPanel.is_running = false;
+        mockRunPanel.is_paused = false;
+        mockRunPanel.onPauseButtonClick.mockClear();
+    });
+
+    it('consolidates stake & prediction with the last N digits', async () => {
+        open_panel();
+        await waitFor(() => expect(history_request).not.toBeNull());
+        await act(async () => {
+            history_request?.({ history: { prices: [1.23, 1.24] } });
+        });
+        act(() => emit_tick(1.25));
+
+        expect(screen.getByText('Stake & prediction')).toBeInTheDocument();
+        expect(screen.getByText('Prediction')).toBeInTheDocument();
+        expect(screen.getByLabelText('Number of last digits')).toBeInTheDocument();
+        expect(document.querySelectorAll('.digits-panel__history-digit').length).toBeGreaterThan(0);
+    });
+
+    it('offers Pause and Resume while a bot is running', async () => {
+        mockRunPanel.is_running = true;
+        open_panel();
+        await act(async () => {
+            await Promise.resolve();
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+
+        expect(mockRunPanel.onPauseButtonClick).toHaveBeenCalled();
     });
 });
 

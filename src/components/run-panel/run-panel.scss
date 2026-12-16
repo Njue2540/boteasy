@@ -289,8 +289,9 @@
 
     &-tab {
         &__content {
-            /* Leaves room for the tab list and the Pause/Resume + statistics stack. */
-            height: calc(100vh - 54.2rem);
+            /* Leaves room for the tab list and the statistics stack. Desktop has
+               no Pause/Resume row any more, so the lists gain that space. */
+            height: calc(100vh - 48.9rem);
             overflow: hidden;
 
             &--no-stat {

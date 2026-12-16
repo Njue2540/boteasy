@@ -63,9 +63,13 @@ export default class TransactionsStore {
 
     get statistics() {
         let total_runs = 0;
-        // Filter out only contract transactions and remove dividers
+        // Filter out only contract transactions and remove dividers. Mirrored
+        // virtual trades are listed in the panel but never move real statistics.
         const trxs = this.transactions.filter(
-            trx => trx.type === transaction_elements.CONTRACT && typeof trx.data === 'object'
+            trx =>
+                trx.type === transaction_elements.CONTRACT &&
+                typeof trx.data === 'object' &&
+                !(trx.data as TContractInfo & { is_virtual?: number })?.is_virtual
         );
         const statistics = trxs.reduce(
             (stats, { data }) => {
@@ -111,9 +115,8 @@ export default class TransactionsStore {
     }
 
     pushTransaction(data: TContractInfo) {
-        // Virtual Hook mirrors are stake-free: only real trades belong in the panel.
-        if ((data as TContractInfo & { is_virtual?: number })?.is_virtual) return;
-
+        // Mirrored virtual trades are listed with a zero stake and a Virtual
+        // Win/Loss badge, so the run panel shows the hook's activity too.
         const is_completed = isEnded(data as ProposalOpenContract);
         const { run_id } = this.root_store.run_panel;
         const current_account = this.core?.client?.loginid as string;

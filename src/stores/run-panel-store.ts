@@ -7,6 +7,8 @@ import { contract_stages, TContractStage } from '@/constants/contract-stage';
 import { run_panel } from '@/constants/run-panel';
 import { ErrorTypes, MessageTypes, observer, unrecoverable_errors } from '@/external/bot-skeleton';
 import { getSelectedTradeType } from '@/external/bot-skeleton/scratch/utils';
+import { isDemoAccount } from '@/utils/account-helpers';
+import { resetDemoBalance } from '@/utils/demo-balance';
 import { handleBackendError, isBackendError } from '@/utils/error-handler';
 // import { journalError, switch_account_notification } from '@/utils/bot-notifications';
 import GTM from '@/utils/gtm';
@@ -310,6 +312,12 @@ export default class RunPanelStore {
         summary_card.clear();
         transactions.clear();
         this.setContractStage(contract_stages.NOT_RUNNING);
+
+        // Reset also restores a demo account to its default 10,000 USD balance.
+        const loginid = this.core?.client?.loginid;
+        if (isDemoAccount(loginid) || this.core?.client?.is_virtual) {
+            resetDemoBalance().catch(() => undefined);
+        }
     };
 
     toggleStatisticsInfoModal = () => {

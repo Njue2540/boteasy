@@ -68,6 +68,11 @@ export const setDigitsMoneySettings = (patch: Partial<TDigitsMoneySettings>): TD
     // The base stake block also arms the stake used by the first trade.
     if (patch.stake !== undefined) state.current_stake = next.stake;
 
+    // The "before loss" prediction block arms the first trade's digit too, so a
+    // bot trades its own barrier (Under 7, Under 8, Over 2) from the very first
+    // contract instead of the generic default digit.
+    if (patch.prediction_before_loss !== undefined) state.current_prediction = next.prediction_before_loss;
+
     state.settings = next;
     return { ...state, settings: { ...state.settings } };
 };
