@@ -33,14 +33,15 @@ const virtualContract = {
 describe('TransactionsStore virtual hook trades', () => {
     beforeEach(() => sessionStorage.clear());
 
-    it('keeps mirrored virtual trades out of the transactions and statistics', () => {
+    it('lists mirrored virtual trades but keeps them out of the statistics', () => {
         const store = createStore();
 
         store.pushTransaction(realContract as any);
         store.pushTransaction(virtualContract as any);
 
-        expect(store.transactions).toHaveLength(1);
-        expect(store.transactions[0].data).toMatchObject({ contract_id: 11 });
+        expect(store.transactions).toHaveLength(2);
+        expect(store.transactions[0].data).toMatchObject({ contract_id: 'virtual-1', is_virtual: 1 });
+        expect(store.transactions[1].data).toMatchObject({ contract_id: 11 });
         expect(store.statistics).toEqual({
             lost_contracts: 0,
             number_of_runs: 1,
@@ -56,7 +57,8 @@ describe('TransactionsStore virtual hook trades', () => {
 
         store.pushTransaction(virtualContract as any);
 
-        expect(store.transactions).toHaveLength(0);
+        expect(store.transactions).toHaveLength(1);
+        expect(store.transactions[0].data).toMatchObject({ contract_id: 'virtual-1' });
         expect(store.statistics).toEqual({
             lost_contracts: 0,
             number_of_runs: 0,

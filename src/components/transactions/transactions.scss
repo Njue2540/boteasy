@@ -4,11 +4,16 @@
 /**
  * Transactions list — modern run-panel design.
  *
- * Neutral surfaces, quiet dividers and coloured figures only: the virtual
- * win/loss result is plain red/green text, never a filled pill.
+ * Neutral surfaces, quiet dividers and coloured figures only. A mirrored virtual
+ * trade keeps a zero stake and reports its result as a filled pill (light green
+ * "Virtual Win", dark maroon "Virtual Loss").
  */
 .transactions {
     $grid-template-columns: 0.8fr 1fr 1.1fr;
+    // Virtual trade result colours: the pills and row accents of the run panel.
+    $virtual-win-ink: #217346;
+    $virtual-win-surface: #e3f3eb;
+    $virtual-loss-ink: #5d1f1f;
 
     display: flex;
     flex-direction: column;
@@ -218,23 +223,43 @@
                 background-color: var(--vh-surface-2, var(--state-hover));
             }
 
-            // Mirrored Virtual Hook trades: a slim result accent and tinted spots
-            // so a virtual row still reads at a glance.
+            // Mirrored Virtual Hook trades: a slim result accent, tinted spots and
+            // the zero stake in the result colour so the row reads at a glance.
             &--virtual-win {
-                box-shadow: inset 3px 0 0 var(--vh-success, var(--text-profit-success));
+                box-shadow: inset 3px 0 0 $virtual-win-ink;
+
+                .transactions__entry-spot,
+                .transactions__exit-spot,
+                .transactions__stake {
+                    color: $virtual-win-ink;
+                }
 
                 .transactions__entry-spot,
                 .transactions__exit-spot {
-                    color: var(--vh-success, var(--text-profit-success));
+                    font-weight: 600;
+                }
+
+                .transactions__stake {
+                    font-weight: 700;
                 }
             }
 
             &--virtual-loss {
-                box-shadow: inset 3px 0 0 var(--vh-danger, var(--text-loss-danger));
+                box-shadow: inset 3px 0 0 $virtual-loss-ink;
+
+                .transactions__entry-spot,
+                .transactions__exit-spot,
+                .transactions__stake {
+                    color: $virtual-loss-ink;
+                }
 
                 .transactions__entry-spot,
                 .transactions__exit-spot {
-                    color: var(--vh-danger, var(--text-loss-danger));
+                    font-weight: 600;
+                }
+
+                .transactions__stake {
+                    font-weight: 700;
                 }
             }
         }
@@ -345,20 +370,23 @@
     &__virtual-badge {
         display: inline-flex;
         align-items: center;
-        background: none;
+        justify-content: center;
         border: 0;
-        padding: 0;
+        padding: 0.3rem 0.9rem;
+        border-radius: 0.7rem;
         font-size: 1.2rem;
         font-weight: 700;
         line-height: 1.6rem;
         white-space: nowrap;
 
         &--win {
-            color: var(--vh-success, var(--text-profit-success));
+            background: $virtual-win-surface;
+            color: $virtual-win-ink;
         }
 
         &--loss {
-            color: var(--vh-danger, var(--text-loss-danger));
+            background: $virtual-loss-ink;
+            color: #ffffff;
         }
     }
 

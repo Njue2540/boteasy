@@ -1,8 +1,12 @@
 import React from 'react';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
+import { getDigitsAnalysis } from '@/digits/digits-engine';
+import { getDigitsMoney } from '@/digits/money-management';
 import { api_base } from '@/external/bot-skeleton';
+import { useStore } from '@/hooks/useStore';
 import { localize } from '@deriv-com/translations';
+import { syncBotMarket } from './bot-market-sync';
 import './digits-panel.scss';
 
 type TDigitsMarket = {
@@ -33,6 +37,9 @@ const FAB_POSITION_KEY = 'digits_fab_position';
 const PANEL_POSITION_KEY = 'digits_panel_position';
 const EDGE_MARGIN = 8;
 const DRAG_THRESHOLD = 4;
+/** Digits kept for the "last N digits" strip (the largest N it can show). */
+const HISTORY_LIMIT = 50;
+const HISTORY_OPTIONS = [10, 20, 50];
 
 const FALLBACK_MARKETS: TDigitsMarket[] = [
     { symbol: 'R_10', display_name: 'Volatility 10 Index' },
@@ -42,12 +49,14 @@ const FALLBACK_MARKETS: TDigitsMarket[] = [
     { symbol: 'R_100', display_name: 'Volatility 100 Index' },
     { symbol: '1HZ10V', display_name: 'Volatility 10 (1s) Index' },
     { symbol: '1HZ25V', display_name: 'Volatility 25 (1s) Index' },
+    { symbol: '1HZ30V', display_name: 'Volatility 30 (1s) Index' },
     { symbol: '1HZ50V', display_name: 'Volatility 50 (1s) Index' },
     { symbol: '1HZ75V', display_name: 'Volatility 75 (1s) Index' },
+    { symbol: '1HZ90V', display_name: 'Volatility 90 (1s) Index' },
     { symbol: '1HZ100V', display_name: 'Volatility 100 (1s) Index' },
 ];
 
-const VOLATILITY_SYMBOL = /^(R_(10|25|50|75|100)|1HZ(10|25|50|75|100)V)$/;
+const VOLATILITY_SYMBOL = /^(R_(10|25|50|75|100)|1HZ(10|25|30|50|75|90|100)V)$/;
 
 const getVolatilityMarkets = (): TDigitsMarket[] => {
     const symbols = (api_base?.active_symbols ?? []) as Array<{
@@ -119,6 +128,29 @@ const DigitsPanel = observer(() => {
     const [panel_position, setPanelPosition] = React.useState<TPoint | null>(() => readPosition(PANEL_POSITION_KEY));
     const [is_dragging_fab, setDraggingFab] = React.useState(false);
     const [is_dragging_panel, setDraggingPanel] = React.useState(false);
+    const [recent_digits, setRecentDigits] = React.useState<number[]>([]);
+    const [history_size, setHistorySize] = React.useState(HISTORY_OPTIONS[1]);
+    const [money, setMoney] = React.useState(() => getDigitsMoney());
+    const [analysis, setAnalysis] = React.useState(() => getDigitsAnalysis());
+
+    // The panel can mount before the root store finishes initialising.
+    const run_panel = useStore()?.run_panel;
+    const is_running = !!run_panel?.is_running;
+    const is_paused = !!run_panel?.is_paused;
+
+    // Stake, prediction and entry live in the Digits engine singletons, so the
+    // menu refreshes its snapshot while it is open.
+    React.useEffect(() => {
+        if (!is_open) return;
+        const sync = () => {
+            setMoney(getDigitsMoney());
+            setAnalysis(getDigitsAnalysis());
+        };
+
+        sync();
+        const timer = setInterval(sync, 1000);
+        return () => clearInterval(timer);
+    }, [is_open]);
 
     const fab_drag = React.useRef<TDragSession | null>(null);
     const fab_moved = React.useRef(false);
@@ -190,6 +222,7 @@ const DigitsPanel = observer(() => {
             });
             setPercentages(counts.map(count => (count / digits.length) * 100));
             setTickCount(digits.length);
+            setRecentDigits(digits.slice(-HISTORY_LIMIT));
         };
 
         const seed = (prices: number[]) => {
@@ -424,6 +457,13 @@ const DigitsPanel = observer(() => {
         setOpen(open => !open);
     };
 
+    // The dialog market drives the Bot Builder market block too, so the bot trades
+    // the index the panel is showing.
+    const handleMarketChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        setSymbol(event.target.value);
+        syncBotMarket(event.target.value);
+    };
+
     const highest = percentages.indexOf(Math.max(...percentages));
     const lowest = percentages.indexOf(Math.min(...percentages));
     const has_data = tick_count > 0;
@@ -516,7 +556,7 @@ const DigitsPanel = observer(() => {
                         <select
                             className='digits-panel__select'
                             value={selected_market?.symbol ?? symbol}
-                            onChange={event => setSymbol(event.target.value)}
+                            onChange={handleMarketChange}
                             aria-label={localize('Select volatility market')}
                         >
                             {markets.map(market => (
@@ -543,6 +583,75 @@ const DigitsPanel = observer(() => {
                             ✕
                         </button>
                     </div>
+
+                    {(is_running || is_paused) && (
+                        <div className='digits-panel__run' role='group' aria-label={localize('Bot controls')}>
+                            <button
+                                type='button'
+                                className='digits-panel__run-button digits-panel__run-button--pause'
+                                disabled={!is_running || is_paused}
+                                onClick={() => run_panel?.onPauseButtonClick()}
+                            >
+                                {localize('Pause')}
+                            </button>
+                            <button
+                                type='button'
+                                className='digits-panel__run-button digits-panel__run-button--resume'
+                                disabled={!is_paused}
+                                onClick={() => run_panel?.onResumeButtonClick()}
+                            >
+                                {localize('Resume')}
+                            </button>
+                        </div>
+                    )}
+
+                    <section className='digits-panel__snapshot' aria-label={localize('Stake and prediction')}>
+                        <div className='digits-panel__snapshot-head'>
+                            <span className='digits-panel__snapshot-title'>{localize('Stake & prediction')}</span>
+                            <label className='digits-panel__history-size'>
+                                <span>{localize('Last')}</span>
+                                <select
+                                    value={history_size}
+                                    onChange={event => setHistorySize(Number(event.target.value))}
+                                    aria-label={localize('Number of last digits')}
+                                >
+                                    {HISTORY_OPTIONS.map(size => (
+                                        <option key={size} value={size}>
+                                            {size}
+                                        </option>
+                                    ))}
+                                </select>
+                                <span>{localize('digits')}</span>
+                            </label>
+                        </div>
+                        <div className='digits-panel__snapshot-stats'>
+                            <div className='digits-panel__snapshot-stat'>
+                                <span className='digits-panel__snapshot-label'>{localize('Stake')}</span>
+                                <span className='digits-panel__snapshot-value'>
+                                    {money.current_stake.toFixed(2)}
+                                </span>
+                            </div>
+                            <div className='digits-panel__snapshot-stat'>
+                                <span className='digits-panel__snapshot-label'>{localize('Prediction')}</span>
+                                <span className='digits-panel__snapshot-value'>{money.current_prediction}</span>
+                            </div>
+                            <div className='digits-panel__snapshot-stat'>
+                                <span className='digits-panel__snapshot-label'>{localize('Entry')}</span>
+                                <span className='digits-panel__snapshot-value'>{analysis ? analysis.entry : '—'}</span>
+                            </div>
+                        </div>
+                        <div className='digits-panel__history'>
+                            {recent_digits.length ? (
+                                recent_digits.slice(-history_size).map((digit, index) => (
+                                    <span key={`${index}-${digit}`} className='digits-panel__history-digit'>
+                                        {digit}
+                                    </span>
+                                ))
+                            ) : (
+                                <span className='digits-panel__history-empty'>{localize('Waiting for ticks…')}</span>
+                            )}
+                        </div>
+                    </section>
 
                     <div className='digits-panel__grid'>
                         {percentages.map((percentage, digit) => (

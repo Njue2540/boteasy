@@ -4,7 +4,8 @@
  * Analyses the last N tick digits and decides whether a digit over/under
  * contract qualifies. A contract qualifies when every digit on the losing side
  * of the barrier has a frequency below the configured threshold; the entry
- * digit is the most frequent digit inside that losing side.
+ * digit is the most frequent digit inside that losing side (the highest digit
+ * wins a tie, so "Over 1" enters on 1 rather than 0).
  */
 
 export type TDigitsBarrier = 'over1' | 'over2' | 'under7' | 'under8';
@@ -86,7 +87,15 @@ export const analyzeDigits = (input: TDigitsAnalysisInput = {}): TDigitsAnalysis
     let ready = total > 0;
 
     config.losing.forEach(digit => {
-        if (percentages[digit] > percentages[entry]) entry = digit;
+        // The entry is the losing-side digit with the highest frequency; on equal
+        // frequencies the higher digit wins ("the highest digit with the highest
+        // percentage" of the losing side).
+        if (
+            percentages[digit] > percentages[entry] ||
+            (percentages[digit] === percentages[entry] && digit > entry)
+        ) {
+            entry = digit;
+        }
         if (percentages[digit] >= threshold) ready = false;
     });
 

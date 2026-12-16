@@ -215,6 +215,142 @@
         padding: 1.4rem 0;
     }
 
+    /* Bot controls live here so the run panel lists stay unobstructed. */
+    &__run {
+        display: flex;
+        gap: 0.8rem;
+        padding-bottom: 1.2rem;
+    }
+
+    &__run-button {
+        flex: 1;
+        height: 3.6rem;
+        font-family: inherit;
+        font-size: 1.3rem;
+        font-weight: 700;
+        border: none;
+        border-radius: 1rem;
+        cursor: pointer;
+
+        &--pause {
+            color: #1f2937;
+            background: #f59e0b;
+        }
+
+        &--resume {
+            color: #fff;
+            background: #047857;
+        }
+
+        &:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+    }
+
+    /* Stake & prediction plus the last N digits, in one compact block. */
+    &__snapshot {
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1.2rem;
+        background: var(--vh-surface-2);
+        border: 1px solid var(--vh-border);
+        border-radius: 1.4rem;
+    }
+
+    &__snapshot-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    &__snapshot-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--vh-muted);
+    }
+
+    &__history-size {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--vh-muted);
+
+        select {
+            padding: 0.3rem 0.6rem;
+            font-family: inherit;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--vh-text);
+            background: var(--vh-surface);
+            border: 1px solid var(--vh-border);
+            border-radius: 0.8rem;
+        }
+    }
+
+    &__snapshot-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.8rem;
+    }
+
+    &__snapshot-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        padding: 0.8rem 1rem;
+        background: var(--vh-surface);
+        border: 1px solid var(--vh-border);
+        border-radius: 1rem;
+    }
+
+    &__snapshot-label {
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--vh-muted);
+    }
+
+    &__snapshot-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--vh-text);
+    }
+
+    &__history {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 1rem;
+    }
+
+    &__history-digit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2.4rem;
+        height: 2.4rem;
+        padding: 0 0.4rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--vh-text);
+        background: var(--vh-surface);
+        border: 1px solid var(--vh-border);
+        border-radius: 0.6rem;
+    }
+
+    &__history-empty {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--vh-muted);
+    }
+
     &__select {
         flex: 1 1 auto;
         min-width: 0;

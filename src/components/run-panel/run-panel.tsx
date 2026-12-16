@@ -161,8 +161,10 @@ const DrawerContent = ({ active_index, is_drawer_open, active_tour, setActiveTab
                     <Journal />
                 </div>
             </Tabs>
+            {/* On desktop Pause/Resume live in the Digits menu so the trade lists
+                keep the panel's full height instead of sitting behind them. */}
             <div className={classNames('run-panel__bottom', { 'run-panel__bottom--mobile': !isDesktop })}>
-                <RunPanelControls />
+                {!isDesktop && <RunPanelControls />}
                 {show_statistics && <StatisticsSummary {...props} />}
             </div>
         </>

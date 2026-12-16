@@ -246,9 +246,11 @@ export default class JournalStore {
             this.playAudio(sound);
             return;
         }
+        // Notify blocks only leave a journal trail: a toast on every message (the
+        // Digits condition notifies on every tick) drowns the screen. The only
+        // popup left is the SweetAlert block, which the bots fire at take profit.
         this.pushMessage(message, message_type || MessageTypes.NOTIFY, className);
         this.playAudio(sound);
-        showSweetAlertNotification(message, className);
     }
 
     onSweetAlert(data: TMessage) {

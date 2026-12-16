@@ -62,7 +62,7 @@ describe('ResetDemoBalance', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Reset demo balance' }));
 
-        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Demo balance reset'));
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Demo balance reset to 10,000 USD'));
         expect(mockSend).toHaveBeenCalledWith({ topup_virtual: 1 });
         expect(mockSend).toHaveBeenCalledWith({ balance: 1 });
     });
