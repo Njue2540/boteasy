@@ -3,7 +3,6 @@ import { observer } from 'mobx-react-lite';
 import { useStore } from '@/hooks/useStore';
 import { useDevice } from '@deriv-com/ui';
 import ThemedScrollbars from '../shared_ui/themed-scrollbars';
-import DemoBalance from '../run-panel/demo-balance';
 import SummaryCard from './summary-card';
 
 type TSummary = {
@@ -24,7 +23,6 @@ const Summary = observer(({ is_drawer_open }: TSummary) => {
             })}
             data-testid='mock-summary'
         >
-            <DemoBalance />
             <ThemedScrollbars
                 className={classnames({
                     summary: (!is_contract_loading && !contract_info) || is_bot_running,
