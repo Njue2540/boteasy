@@ -3,6 +3,7 @@ import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { api_base } from '@/external/bot-skeleton';
 import { localize } from '@deriv-com/translations';
+import { syncBotMarket } from './bot-market-sync';
 import './digits-panel.scss';
 
 type TDigitsMarket = {
@@ -42,12 +43,14 @@ const FALLBACK_MARKETS: TDigitsMarket[] = [
     { symbol: 'R_100', display_name: 'Volatility 100 Index' },
     { symbol: '1HZ10V', display_name: 'Volatility 10 (1s) Index' },
     { symbol: '1HZ25V', display_name: 'Volatility 25 (1s) Index' },
+    { symbol: '1HZ30V', display_name: 'Volatility 30 (1s) Index' },
     { symbol: '1HZ50V', display_name: 'Volatility 50 (1s) Index' },
     { symbol: '1HZ75V', display_name: 'Volatility 75 (1s) Index' },
+    { symbol: '1HZ90V', display_name: 'Volatility 90 (1s) Index' },
     { symbol: '1HZ100V', display_name: 'Volatility 100 (1s) Index' },
 ];
 
-const VOLATILITY_SYMBOL = /^(R_(10|25|50|75|100)|1HZ(10|25|50|75|100)V)$/;
+const VOLATILITY_SYMBOL = /^(R_(10|25|50|75|100)|1HZ(10|25|30|50|75|90|100)V)$/;
 
 const getVolatilityMarkets = (): TDigitsMarket[] => {
     const symbols = (api_base?.active_symbols ?? []) as Array<{
@@ -424,6 +427,13 @@ const DigitsPanel = observer(() => {
         setOpen(open => !open);
     };
 
+    // The dialog market drives the Bot Builder market block too, so the bot trades
+    // the index the panel is showing.
+    const handleMarketChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        setSymbol(event.target.value);
+        syncBotMarket(event.target.value);
+    };
+
     const highest = percentages.indexOf(Math.max(...percentages));
     const lowest = percentages.indexOf(Math.min(...percentages));
     const has_data = tick_count > 0;
@@ -516,7 +526,7 @@ const DigitsPanel = observer(() => {
                         <select
                             className='digits-panel__select'
                             value={selected_market?.symbol ?? symbol}
-                            onChange={event => setSymbol(event.target.value)}
+                            onChange={handleMarketChange}
                             aria-label={localize('Select volatility market')}
                         >
                             {markets.map(market => (

@@ -43,6 +43,25 @@ describe('Digits engine', () => {
         expect(analysis.message).toContain('waiting');
     });
 
+    it('enters on the losing digit with the highest percentage, not the highest digit', () => {
+        // 0 → 10.0%, 1 → 9.0%: both stay under 10.3% and 0 is the entry.
+        const digits = digitsWith({ 0: 100, 1: 90, 2: 101, 3: 101, 4: 101, 5: 101, 6: 101, 7: 101, 8: 102, 9: 102 });
+
+        const analysis = analyzeDigits({ barrier: 'over1', threshold: 10.3, window: 1000, digits });
+
+        expect(analysis.ready).toBe(true);
+        expect(analysis.entry).toBe(0);
+    });
+
+    it('breaks a percentage tie on the highest losing digit', () => {
+        const digits = digitsWith({ 0: 95, 1: 95, 2: 100, 3: 100, 4: 100, 5: 100, 6: 105, 7: 105, 8: 100, 9: 100 });
+
+        const analysis = analyzeDigits({ barrier: 'over1', threshold: 10.3, window: 1000, digits });
+
+        expect(analysis.ready).toBe(true);
+        expect(analysis.entry).toBe(1);
+    });
+
     it('picks the highest losing digit for Under 7', () => {
         const digits = digitsWith({ 0: 100, 1: 100, 2: 100, 3: 100, 4: 100, 5: 100, 6: 100, 7: 90, 8: 100, 9: 110 });
 

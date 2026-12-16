@@ -127,3 +127,37 @@ describe('Digits panel tick stream', () => {
         }
     });
 });
+
+describe('Digits dialog markets', () => {
+    afterEach(() => {
+        delete (window as unknown as { Blockly?: unknown }).Blockly;
+    });
+
+    it('lists the 30s and 90s volatility indices and sends the choice to the bot', async () => {
+        const market_block = {
+            type: 'trade_definition_market',
+            getFieldValue: () => 'random_index',
+            setFieldValue: jest.fn(),
+            getChildByType: () => null,
+            getField: () => ({ updateOptions: jest.fn() }),
+        };
+        (window as unknown as { Blockly: unknown }).Blockly = {
+            derivWorkspace: { getAllBlocks: () => [market_block] },
+            Events: { getGroup: () => '', setGroup: jest.fn() },
+        };
+
+        open_panel();
+        await act(async () => {
+            await Promise.resolve();
+        });
+
+        const select = screen.getByLabelText('Select volatility market') as HTMLSelectElement;
+        const codes = Array.from(select.options).map(option => option.value);
+
+        expect(codes).toEqual(expect.arrayContaining(['1HZ30V', '1HZ90V']));
+
+        fireEvent.change(select, { target: { value: '1HZ30V' } });
+
+        expect(market_block.setFieldValue).toHaveBeenCalledWith('1HZ30V', 'SYMBOL_LIST');
+    });
+});
