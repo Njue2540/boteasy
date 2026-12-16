@@ -12,8 +12,10 @@ import { Localize } from '@deriv-com/translations';
 import { Header, useDevice, Wrapper } from '@deriv-com/ui';
 import { AppLogo } from '../app-logo';
 import AccountSwitcher from './account-switcher';
+import DisplayCurrencyToggle from './display-currency-toggle';
 import MenuItems from './menu-items';
 import MobileMenu from './mobile-menu';
+import ResetDemoBalance from './reset-demo-balance';
 import './header.scss';
 
 const AppHeader = observer(() => {
@@ -135,11 +137,12 @@ const AppHeader = observer(() => {
             // Show account switcher and logout when user is fully authenticated
             if (activeLoginid && !is_account_regenerating) {
                 if (position === 'left' && !isDesktop) {
-                    // For mobile left section - only account switcher
+                    // For mobile left section - account switcher and its reset action
                     return (
                         <div className='auth-actions'>
                             <div className='account-info'>
                                 <AccountSwitcher activeAccount={activeAccount} />
+                                <ResetDemoBalance />
                             </div>
                         </div>
                     );
@@ -150,6 +153,7 @@ const AppHeader = observer(() => {
                             {isDesktop && (
                                 <div className='account-info'>
                                     <AccountSwitcher activeAccount={activeAccount} />
+                                    <ResetDemoBalance />
                                 </div>
                             )}
                             <Button
@@ -240,6 +244,7 @@ const AppHeader = observer(() => {
                 <Wrapper variant='left'>
                     <MobileMenu onLogout={handleLogout} />
                     <AppLogo />
+                    <DisplayCurrencyToggle />
                     {isDesktop ? <MenuItems /> : renderAccountSection('left')}
                 </Wrapper>
                 <Wrapper variant='right'>

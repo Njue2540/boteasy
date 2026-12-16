@@ -1,0 +1,40 @@
+@use 'components/shared/styles/constants' as *;
+
+.display-currency {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.2rem;
+    margin-inline-start: 0.4rem;
+    padding: 0.2rem;
+    border: 1px solid var(--general-section-1);
+    border-radius: 999px;
+    background: var(--general-main-1);
+
+    &__option {
+        min-width: 2.6rem;
+        height: 2.2rem;
+        padding: 0 0.45rem;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text-less-prominent);
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+            background 0.15s ease,
+            color 0.15s ease;
+
+        &--active {
+            background: var(--brand-primary, var(--text-general));
+            color: #fff;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--brand-primary, var(--text-general));
+            outline-offset: 1px;
+        }
+    }
+}

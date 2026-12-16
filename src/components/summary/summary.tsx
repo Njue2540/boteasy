@@ -16,7 +16,7 @@ const Summary = observer(({ is_drawer_open }: TSummary) => {
     const { isDesktop } = useDevice();
     return (
         <div
-            className={classnames({
+            className={classnames('run-panel__summary-pane', {
                 'run-panel-tab__content': isDesktop,
                 'run-panel-tab__content--mobile': !isDesktop && is_drawer_open,
                 'run-panel-tab__content--summary-tab': (isDesktop && is_drawer_open) || active_tour,

@@ -193,7 +193,11 @@ defineDigitsGenerator('digits_after_trade', block => {
 var _digits_is_virtual = Bot.isVirtual();
 var _digits_message = Digits.result(_digits_profit, _digits_is_virtual);
 Bot.notify({
-    className: _digits_profit > 0 ? 'journal__text--success' : 'journal__text--warn',
+    className: _digits_is_virtual
+        ? 'journal__text'
+        : _digits_profit > 0
+          ? 'journal__text--success'
+          : 'journal__text--warn',
     message: _digits_message,
 });
 if (Digits.stopped()) {

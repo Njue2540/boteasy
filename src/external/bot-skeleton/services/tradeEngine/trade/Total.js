@@ -35,6 +35,10 @@ export default Engine =>
         }
 
         updateTotals(contract) {
+            // Mirrored Virtual Hook trades carry no real stake or profit: keep them
+            // out of the session statistics and the journal.
+            if (contract?.is_virtual) return;
+
             const { sell_price: sellPrice, buy_price: buyPrice, currency } = contract;
 
             const profit = getRoundedNumber(Number(sellPrice) - Number(buyPrice), currency);

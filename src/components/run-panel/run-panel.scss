@@ -79,6 +79,20 @@
         }
     }
 
+    /* ---------- Summary pane ---------- */
+
+    &__summary-pane {
+        &.run-panel-tab__content,
+        &.run-panel-tab__content--mobile {
+            flex-direction: column;
+        }
+
+        > .dc-themed-scrollbars {
+            flex: 1;
+            min-height: 0;
+        }
+    }
+
     /* ---------- Pause / Resume ---------- */
 
     &__controls {

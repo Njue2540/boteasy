@@ -5,7 +5,9 @@ import { addComma, getCurrencyDisplayCode, getDecimalPlaces } from '@/components
 import Text from '@/components/shared_ui/text';
 import { api_base } from '@/external/bot-skeleton/services/api/api-base';
 import { useApiBase } from '@/hooks/useApiBase';
+import { useDisplayCurrency } from '@/hooks/useDisplayCurrency';
 import { useStore } from '@/hooks/useStore';
+import { convertUsdToKes, useUsdKesRate } from '@/hooks/useUsdKesRate';
 import { isDemoAccount } from '@/utils/account-helpers';
 import { Localize } from '@deriv-com/translations';
 import { TAccountSwitcher } from './common/types';
@@ -17,6 +19,8 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const { accountList, activeLoginid } = useApiBase();
     const { client, run_panel } = useStore() ?? {};
+    const { display_currency } = useDisplayCurrency();
+    const { rate } = useUsdKesRate();
 
     const is_bot_running = run_panel?.is_running || api_base.is_running;
     const isSingleAccount = !accountList || accountList.length <= 1;
@@ -69,6 +73,12 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
 
     const { currency, isVirtual, balance } = activeAccount;
     const showChevron = !isSingleAccount && !is_bot_running;
+
+    // The header switch converts the USD balance with the latest published rate.
+    const show_kes = display_currency === 'KES' && getCurrencyDisplayCode(currency) === 'USD' && Boolean(rate);
+    const shown_balance = show_kes
+        ? addComma(convertUsdToKes(Number(String(balance).replace(/,/g, '')) || 0, rate as number).toFixed(2))
+        : balance;
 
     return (
         <div className='acc-info__wrapper' ref={wrapperRef}>
@@ -124,6 +134,7 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                             <div className='acc-info__balance-section'>
                                 <p
                                     data-testid='dt_balance'
+                                    title={show_kes && rate ? `1 USD = ${rate.toFixed(2)} KES` : undefined}
                                     className={classNames('acc-info__balance', {
                                         'acc-info__balance--no-currency': !currency && !isVirtual,
                                     })}
@@ -131,7 +142,7 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                     {!currency ? (
                                         <Localize i18n_default_text='No currency assigned' />
                                     ) : (
-                                        `${balance} ${getCurrencyDisplayCode(currency)}`
+                                        `${shown_balance} ${show_kes ? 'KES' : getCurrencyDisplayCode(currency)}`
                                     )}
                                 </p>
                             </div>

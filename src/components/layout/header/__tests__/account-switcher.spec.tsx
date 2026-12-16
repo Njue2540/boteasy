@@ -56,6 +56,11 @@ jest.mock('../account-info-wrapper', () => ({
     default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
+jest.mock('@/hooks/useUsdKesRate', () => ({
+    useUsdKesRate: () => ({ rate: 130, updated_at: 1700000000, is_loading: false, error: null, refresh: jest.fn() }),
+    convertUsdToKes: (usd_amount: number, rate: number) => Math.round(usd_amount * rate * 100) / 100,
+}));
+
 const mockActiveAccount = {
     loginid: 'CR123',
     currency: 'USD',
@@ -70,6 +75,7 @@ const mockActiveAccount = {
 describe('AccountSwitcher', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        localStorage.clear();
         // Reset module mocks to defaults
         const { useApiBase } = require('@/hooks/useApiBase');
         useApiBase.mockReturnValue({ accountList: mockAccountList, activeLoginid: 'CR123' });
@@ -90,6 +96,12 @@ describe('AccountSwitcher', () => {
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
         expect(screen.getByText('Real account')).toBeInTheDocument();
         expect(screen.getByTestId('dt_balance')).toHaveTextContent('100.00 USD');
+    });
+
+    it('shows the balance in KES when KSH is selected', () => {
+        localStorage.setItem('run_panel_display_currency', 'KES');
+        render(<AccountSwitcher activeAccount={mockActiveAccount} />);
+        expect(screen.getByTestId('dt_balance')).toHaveTextContent('13000.00 KES');
     });
 
     it('opens dropdown on click when multiple accounts exist', () => {

@@ -1,0 +1,81 @@
+@use 'components/shared/styles/constants' as *;
+@use 'components/shared/styles/mixins' as *;
+
+.reset-demo {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+
+    &__button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        height: 2.6rem;
+        padding: 0 0.6rem;
+        border: 1px solid var(--general-section-1);
+        border-radius: 999px !important;
+        background: var(--general-main-1);
+        color: var(--text-prominent);
+        font-size: 1.2rem;
+        font-weight: 700 !important;
+        line-height: 1;
+        cursor: pointer;
+
+        // The header is tight on mobile: no trailing margin before Transfer.
+        @include mobile-screen {
+            margin-inline-end: 0 !important;
+        }
+        transition:
+            background 0.15s ease,
+            border-color 0.15s ease;
+
+        &:hover:not(:disabled) {
+            background: var(--state-hover);
+            border-color: var(--brand-primary, var(--text-general));
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--brand-primary, var(--text-general));
+            outline-offset: 1px;
+        }
+    }
+
+    &__icon {
+        flex: none;
+    }
+
+    // The header is tight on mobile, so only the icon shows there.
+    &__label {
+        display: none;
+
+        @include desktop-screen {
+            display: inline;
+        }
+    }
+
+    &__status {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        z-index: 4;
+        padding: 0.4rem 0.8rem;
+        border-radius: 0.8rem;
+        background: var(--general-main-1);
+        box-shadow: 0 8px 16px 0 var(--shadow-menu);
+        color: var(--text-profit-success);
+        font-size: 1.1rem;
+        font-weight: 600;
+        white-space: nowrap;
+
+        &--error {
+            color: var(--text-loss-danger);
+        }
+    }
+}
